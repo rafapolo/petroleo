@@ -204,14 +204,41 @@ function abreFicha(f) {
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
+// ícone por grupo (traço fino, desenhado aqui)
+const ICONE = {
+  ep: '<path d="M8 21l4-17 4 17M9.5 14h5M10.6 9.5h2.8M5 21h14"/>',
+  dinheiro: '<circle cx="12" cy="12" r="8"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2M12 6.5v11"/>',
+  leiloes: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path d="M14.5 16.5l2 2 3.5-4"/>',
+  infra: '<path d="M3 9h6a3 3 0 0 1 3 3v0a3 3 0 0 0 3 3h6M3 6v6M21 12v6"/>',
+  refino: '<path d="M3 21V11l5 3V11l5 3V6h3v15zM16 9h4v12M18 6V3"/>',
+  bio: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>',
+  abast: '<path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M4 21h11M7.5 7h4M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+  base: '<path d="M3 15c3-3 5 3 9 0s6 3 9 0M3 10c3-3 5 3 9 0s6 3 9 0"/>',
+};
+// legendas: só onde a cor diz alguma coisa
+const LEG = () => ({
+  pocos: [[C.campos, LINGUA === 'pt' ? 'produzindo' : 'producing'], ['#4fd1c5', LINGUA === 'pt' ? 'injetando' : 'injecting'],
+    [C.pocos, LINGUA === 'pt' ? 'outros · tamanho = petróleo produzido' : 'other · size = oil produced']],
+  postos: [['#1fa34a', 'Vibra'], ['#f5c400', 'Ipiranga'], ['#e2231a', 'Raízen'], [C.postos, LINGUA === 'pt' ? 'bandeira branca' : 'unbranded'], ['#4a90e2', LINGUA === 'pt' ? 'outras' : 'other']],
+  dutos: [[css('--gas'), LINGUA === 'pt' ? 'gás' : 'gas', 'l'], [ESCURO ? '#c9a227' : '#7a5a00', LINGUA === 'pt' ? 'petróleo e derivados' : 'oil and products', 'l']],
+  campos: [[`linear-gradient(90deg, ${ESCURO ? '#5a3a10' : '#f1c27d'}, #d98a00, ${ESCURO ? '#fff1b8' : '#7a3500'})`, LINGUA === 'pt' ? 'produção 2023, de pouco a muito' : '2023 output, low to high', 'g']],
+  fluxo: [[`linear-gradient(90deg, ${C.fluxo}, ${ESCURO ? '#ff8a5c' : '#e0603a'})`, LINGUA === 'pt' ? 'largura = R$ recebido · 30 maiores' : 'width = R$ received · top 30', 'g']],
+  plataformas: [[C.plataformas, LINGUA === 'pt' ? 'tamanho = capacidade de petróleo' : 'size = oil capacity']],
+});
+function legenda(id) {
+  const l = LEG()[id];
+  if (!l) return '';
+  return `<div class="leg">${l.map(([c, txt, k]) => `<span><i class="${k || ''}" style="--c:${c}"></i>${txt}</span>`).join('')}</div>`;
+}
+
 function painel() {
   const nav = document.getElementById('camadas');
   const grupos = CAT.grupos.filter((g) => CAT.camadas.some((c) => c.grupo === g.id));
-  nav.innerHTML = grupos.map((g) => `<section class="grupo"><h2>${g[LINGUA] || g.pt}</h2>` +
+  nav.innerHTML = grupos.map((g) => `<section class="grupo"><h2><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[g.id] || ''}</svg>${g[LINGUA] || g.pt}</h2>` +
     CAT.camadas.filter((c) => c.grupo === g.id).map((c) => {
       const forma = c.tipo === 'ponto' ? 'ponto' : (c.tipo === 'linha' || c.tipo === 'fluxo') ? 'linha' : '';
       return `<button class="cam" data-id="${c.id}" aria-pressed="false" style="--c:${C[c.id] || css('--accent')}">` +
-        `<i class="sw ${forma}"></i><span class="nome">${c[LINGUA] || c.pt}</span><span class="n">${fmt(c.n)}</span></button>`;
+        `<i class="sw ${forma}"></i><span class="nome">${c[LINGUA] || c.pt}</span><span class="n">${fmt(c.n)}</span></button>` + legenda(c.id);
     }).join('') + '</section>').join('');
   nav.addEventListener('click', (e) => {
     const b = e.target.closest('.cam');
@@ -273,10 +300,28 @@ function maisPerto(fs, p) {
   return melhor;
 }
 
-function textos() { for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t); }
+function textos() {
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  for (const el of document.querySelectorAll('[data-ta]')) el.setAttribute('aria-label', t(el.dataset.ta));
+  document.getElementById('notas-corpo').innerHTML = t('notas');
+  for (const b of document.querySelectorAll('#linguas button')) b.setAttribute('aria-pressed', b.dataset.l === LINGUA);
+}
+function canto() {
+  const notas = document.getElementById('notas'), bt = document.getElementById('btNotas');
+  const abre = (on) => { notas.classList.toggle('aberto', on); bt.setAttribute('aria-expanded', on); if (on) document.getElementById('ficha').hidden = true; };
+  bt.addEventListener('click', () => abre(!notas.classList.contains('aberto')));
+  notas.querySelector('.fecha').addEventListener('click', () => abre(false));
+  // trocar idioma não recarrega: muda a URL e redesenha painel, notas e ficha
+  document.getElementById('linguas').addEventListener('click', (e) => {
+    const l = e.target.closest('button')?.dataset.l;
+    if (!l || l === LINGUA) return;
+    const u = new URL(location.href); u.searchParams.set('lang', l);
+    location.replace(u.href);
+  });
+}
 
 async function inicia() {
-  textos(); gaveta();
+  textos(); gaveta(); canto();
   CAT = window.__CAT || await (await fetch('dados/camadas.json')).json();
   for (const c of CAT.camadas) porId[c.id] = c;
   const anos = CAT.camadas.find((c) => c.id === 'leiloes') ? 2025 : 2025;
@@ -323,7 +368,11 @@ async function inicia() {
   const rng = document.getElementById('tempo-rng');
   rng.max = anos;
   rng.addEventListener('input', () => poeAno(+rng.value));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.body.classList.contains('em-tour')) document.getElementById('ficha').hidden = true; });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || document.body.classList.contains('em-tour')) return;
+    document.getElementById('ficha').hidden = true; marca('sel', null);
+    document.getElementById('notas').classList.remove('aberto'); document.getElementById('btNotas').setAttribute('aria-expanded', false);
+  });
 }
 window.petroleo = { liga, poeAno, porId: () => porId, C, abreFicha };
 inicia();
