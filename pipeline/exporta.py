@@ -122,7 +122,9 @@ def main():
         print(f"{c['id']:<18} {n:>7} feições  {alvo.stat().st_size / 1e6:6.2f} MB  {time.time() - t0:5.1f}s", flush=True)
     ordem = [c["id"] for c in CAMADAS]
     cat = {"grupos": [{"id": g, "pt": pt, "en": en} for g, pt, en in GRUPOS],
-           "camadas": [antigo[i] for i in ordem if i in antigo]}
+           "camadas": [antigo[i] for i in ordem if i in antigo] + [c for i, c in antigo.items() if i not in ordem]}
+    if "dinheiro" in antigo.get("fluxo", {}).get("grupo", ""):
+        cat["grupos"].insert(1, {"id": "dinheiro", "pt": "Royalties", "en": "Royalties"})
     cat_p.write_text(json.dumps(cat, ensure_ascii=False, indent=1))
 
 

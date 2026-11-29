@@ -20,7 +20,7 @@ const C = {
   leiloes: css('--concessao'), oferta: '#5cc98a', devolvidos: '#7f8a94', judicializados: '#ff4d6d',
   dutos: css('--gas'), terminais_liq: '#26c6da', terminais_gnl: '#00e5ff',
   refinarias: '#ff5a36', upgn: '#ffd166', ppgn: '#ffbe0b', petroquimicas: '#c77dff', formuladores: '#adb5bd', solventes: '#8d99ae',
-  etanol: '#7cb518', biodiesel: '#a7c957', biometano: '#55a630', postos: ESCURO ? '#e9e4d4' : '#5a5348',
+  etanol: '#d4e157', biodiesel: '#2ecc71', biometano: '#0fa3a3', aves: '#e8eef5', postos: ESCURO ? '#e9e4d4' : '#5a5348',
   fluxo: css('--fluxo'), batimetria: ESCURO ? '#1b3550' : '#9db6c6', uf: css('--uf'),
 };
 
@@ -97,6 +97,13 @@ const ESTILO = {
       ['interpolate', ['linear'], ['sqrt', ['get', 'total']], 0, 1, 47000, 14]],
     'circle-opacity': ['case', ['==', ['get', 'k'], 'origem'], 1, 0.75] } }],
 };
+const ESPECIE = { 'pinguim-de-magalhães': '#f4f7fb', 'pardela-sombria': '#7fb3ff', 'albatroz-de-nariz-amarelo': '#ffd166',
+  'pardela-preta': '#b08cff', 'albatroz-de-sobrancelha': '#ff9f68', 'trinta-réis-boreal': '#64e3c1', 'pardela-de-barrete': '#5aa9e6',
+  'pardela-de-bico-amarelo': '#f6c945', 'petrel-gigante': '#c9a37e', 'albatroz-errante': '#ff6b9a' };
+ESTILO.aves = () => [{ id: 'aves-pt', type: 'circle', paint: {
+  'circle-color': ['match', ['get', 'nome'], ...Object.entries(ESPECIE).flat(), '#ccc'],
+  'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 1.6, 8, 3.5, 12, 6], 'circle-opacity': 0.8,
+  'circle-stroke-width': 0.6, 'circle-stroke-color': ESCURO ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.8)' } }];
 for (const id of ['terminais_liq', 'terminais_gnl', 'upgn', 'ppgn', 'petroquimicas', 'formuladores', 'solventes', 'etanol', 'biodiesel', 'biometano'])
   ESTILO[id] = () => [pontos(id, C[id], [2.5, 7])];
 ESTILO.refinarias = () => [pontos('refinarias', C.refinarias, [4, 12], { 'circle-radius': ['interpolate', ['linear'], ['zoom'],
@@ -110,11 +117,12 @@ const FICHA = {
   blocos: ['operador', 'bacia', 'rodada', 'ano', 'ambiente'], leiloes: ['rotulo', 'ano', 'regime', 'bacia'],
   dutos: ['classe', 'operador', 'fluido', 'km', 'pol'], postos: ['bandeira', 'tipo', 'municipio', 'uf'],
   fluxo: ['royalties', 'pe', 'total', 'rank'],
+  aves: ['especie', 'mes', 'ano', 'n', 'conjunto'],
 };
 const NUMERO = new Set(['bbl', 'gas', 'bbl_dia', 'gas_dia', 'prof', 'lamina', 'km2', 'km', 'm3', 'bpd', 'm3_dia', 'royalties', 'pe', 'total']);
 
 let mapa, CAT, porId = {};
-const estado = { ligadas: new Set(), ano: 2025, animando: 0 };
+const estado = { ligadas: new Set(), ano: 2026, mes: 0, animando: 0 };
 window.__estado = () => ({ ligadas: [...estado.ligadas].sort(), ano: estado.ano,
   camera: mapa && { centro: mapa.getCenter().toArray(), zoom: mapa.getZoom(), pitch: mapa.getPitch(), bearing: mapa.getBearing() } });
 
@@ -141,6 +149,7 @@ function liga(id, on = true) {
       const spec = { ...l, source: id, layout: { ...(l.layout || {}), visibility: 'visible' } };
       if (c.saida === 'pmtiles') spec['source-layer'] = id;
       if (id === 'leiloes') spec.filter = filtroAno();
+      if (id === 'aves') spec.filter = filtroMes();
       mapa.addLayer(spec, primeiraAcima(l.id));
     }
     estado.ligadas.add(id);
@@ -150,17 +159,121 @@ function liga(id, on = true) {
   }
   const b = document.querySelector(`.cam[data-id="${id}"]`);
   if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  if (id === 'leiloes') document.getElementById('tempo').hidden = !on;
+  if (id === 'leiloes' || id === 'aves') Linha.camada(id, on);
   if (id === 'fluxo') on ? anima() : null;
 }
 
+function filtroMes() { return estado.mes ? ['==', ['get', 'mes'], estado.mes] : true; }
 function filtroAno() { return ['<=', ['coalesce', ['get', 'ano'], 2026], estado.ano]; }
 function poeAno(a) {
   estado.ano = a;
-  document.getElementById('tempo-ano').textContent = a;
-  document.getElementById('tempo-rng').value = a;
   for (const l of ['leiloes-fill', 'leiloes-line']) if (mapa.getLayer(l)) mapa.setFilter(l, filtroAno());
+  Linha.desenha();
 }
+function poeMes(m) {
+  estado.mes = m;
+  if (mapa.getLayer('aves-pt')) mapa.setFilter('aves-pt', filtroMes());
+  Linha.desenha();
+}
+
+// ── linha do tempo: um controle para as camadas que têm tempo; histograma = controle ──
+const Linha = (() => {
+  const el = document.getElementById('linha'), cv = document.getElementById('ln-hist'), trilho = el.querySelector('.ln-trilho');
+  const rng = document.getElementById('ln-range'), cursor = document.getElementById('ln-cursor');
+  const abas = el.querySelector('.ln-abas'), tudo = document.getElementById('ln-tudo'), play = document.getElementById('ln-play');
+  const ativas = []; let modo = null, toca = 0;
+  const mesNome = (m, f = 'long') => new Date(2000, m - 1, 1).toLocaleString(LOC, { month: f });
+  const MODOS = {
+    leiloes: {
+      rot: () => (LINGUA === 'pt' ? 'Leilões' : 'Rounds'),
+      n: () => { const s = porId.leiloes.serie; return s.ate - s.de + 1; },
+      idx: () => estado.ano - porId.leiloes.serie.de,
+      poe: (i) => poeAno(porId.leiloes.serie.de + i),
+      barras: () => { const s = porId.leiloes.serie; return ['concessao', 'partilha', 'cessao'].map((r) => [css('--' + r), s.regimes[r]]); },
+      aceso: (i, k) => i <= k,
+      data: () => String(estado.ano),
+      stats: () => {
+        const s = porId.leiloes.serie, k = estado.ano - s.de, soma = (r) => s.regimes[r].slice(0, k + 1).reduce((a, b) => a + b, 0);
+        const ano = ['concessao', 'partilha', 'cessao'].reduce((a, r) => a + s.regimes[r][k], 0);
+        return `<span><b>${fmt(soma('concessao') + soma('partilha') + soma('cessao'))}</b> ${LINGUA === 'pt' ? 'blocos até aqui' : 'blocks so far'}</span>` +
+          `<span class="op"><b>${fmt(ano)}</b> ${LINGUA === 'pt' ? 'neste ano' : 'this year'}</span>` +
+          `<span class="op"><i style="--c:var(--partilha)"></i>${fmt(soma('partilha'))} ${t('partilha')}</span>`;
+      },
+      ini: () => porId.leiloes.serie.de, fim: () => porId.leiloes.serie.ate, passo: 650, volta: false,
+    },
+    aves: {
+      rot: () => (LINGUA === 'pt' ? 'Aves' : 'Birds'),
+      n: () => 12, idx: () => (estado.mes || 1) - 1, poe: (i) => poeMes(i + 1),
+      barras: () => [[css('--ink'), porId.aves.serie.meses]],
+      aceso: (i, k) => !estado.mes || i === k,
+      data: () => estado.mes ? mesNome(estado.mes) : (LINGUA === 'pt' ? 'o ano todo' : 'all year'),
+      stats: () => {
+        const s = porId.aves.serie;
+        if (!estado.mes) return `<span><b>${fmt(s.meses.reduce((a, b) => a + b, 0))}</b> ${LINGUA === 'pt' ? 'registros' : 'records'}</span>`;
+        const top = Object.entries(s.especies).sort((a, b) => b[1][estado.mes - 1] - a[1][estado.mes - 1])[0];
+        return `<span><b>${fmt(s.meses[estado.mes - 1])}</b> ${LINGUA === 'pt' ? 'registros' : 'records'}</span>` +
+          `<span class="op"><i style="--c:${ESPECIE[top[0]]}"></i>${top[0]}</span>`;
+      },
+      ini: () => mesNome(1, 'short'), fim: () => mesNome(12, 'short'), passo: 900, volta: true, tudo: true,
+    },
+  };
+  function camada(id, on) {
+    const i = ativas.indexOf(id);
+    if (on && i < 0) ativas.push(id); else if (!on && i >= 0) ativas.splice(i, 1);
+    if (on) modo = id; else if (modo === id) modo = ativas[ativas.length - 1] || null;
+    para();
+    el.hidden = !modo;
+    abas.hidden = ativas.length < 2;
+    abas.innerHTML = ativas.map((a) => `<button type="button" role="tab" data-m="${a}" aria-selected="${a === modo}">${MODOS[a].rot()}</button>`).join('');
+    if (modo) { const M = MODOS[modo]; rng.max = M.n() - 1; document.getElementById('ln-ini').textContent = M.ini();
+      document.getElementById('ln-fim').textContent = M.fim(); tudo.hidden = !M.tudo; tudo.textContent = LINGUA === 'pt' ? 'ano todo' : 'all year'; desenha(); }
+  }
+  function desenha() {
+    if (!modo || el.hidden) return;
+    const M = MODOS[modo], n = M.n(), k = M.idx(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = trilho.clientWidth, h = trilho.clientHeight;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const series = M.barras(), tot = Array.from({ length: n }, (_, i) => series.reduce((a, [, v]) => a + v[i], 0));
+    const max = Math.max(...tot, 1), bw = w / n, gap = Math.min(3, bw * 0.25);
+    for (let i = 0; i < n; i++) {
+      let y = h; const aceso = M.aceso(i, k);
+      for (const [cor, v] of series) {
+        const bh = (v[i] / max) * (h - 2);
+        g.globalAlpha = aceso ? 0.95 : 0.22; g.fillStyle = cor;
+        g.fillRect(i * bw + gap / 2, y - bh, bw - gap, bh); y -= bh;
+      }
+    }
+    g.globalAlpha = 1;
+    cursor.style.left = ((k + 0.5) * bw) + 'px';
+    cursor.style.opacity = modo === 'aves' && !estado.mes ? 0 : 1;
+    rng.value = k;
+    document.getElementById('ln-data').textContent = M.data();
+    document.getElementById('ln-stats').innerHTML = M.stats();
+    tudo.setAttribute('aria-pressed', modo === 'aves' && !estado.mes);
+  }
+  const deX = (x) => { const r = trilho.getBoundingClientRect(), n = MODOS[modo].n(); return Math.max(0, Math.min(n - 1, Math.floor(((x - r.left) / r.width) * n))); };
+  let arrasta = false;
+  trilho.addEventListener('pointerdown', (e) => { arrasta = true; trilho.setPointerCapture(e.pointerId); para(); MODOS[modo].poe(deX(e.clientX)); });
+  trilho.addEventListener('pointermove', (e) => { if (arrasta) { const i = deX(e.clientX); if (i !== MODOS[modo].idx() || (modo === 'aves' && !estado.mes)) MODOS[modo].poe(i); } });
+  trilho.addEventListener('pointerup', () => { arrasta = false; });
+  trilho.addEventListener('wheel', (e) => { e.preventDefault(); para(); const M = MODOS[modo];
+    M.poe(Math.max(0, Math.min(M.n() - 1, M.idx() + (e.deltaY > 0 || e.deltaX > 0 ? 1 : -1)))); }, { passive: false });
+  rng.addEventListener('input', () => { para(); MODOS[modo].poe(+rng.value); });
+  abas.addEventListener('click', (e) => { const m = e.target.closest('button')?.dataset.m; if (m) { modo = m; camada(m, true); } });
+  tudo.addEventListener('click', () => { para(); poeMes(0); });
+  function para() { if (toca) { clearInterval(toca); toca = 0; play.firstChild.textContent = '▶'; } }
+  play.addEventListener('click', () => {
+    if (toca) return para();
+    const M = MODOS[modo];
+    if (!M.volta && M.idx() >= M.n() - 1) M.poe(0);
+    play.firstChild.textContent = '❚❚';
+    toca = setInterval(() => { const i = M.idx() + 1;
+      if (i >= M.n()) { if (M.volta) M.poe(0); else para(); } else M.poe(i); }, M.passo);
+  });
+  addEventListener('resize', () => requestAnimationFrame(desenha));
+  return { camada, desenha, para };
+})();
 
 // o traço anda no arco: a sequência de dasharray dá a ilusão do dinheiro correndo
 const PASSOS = [[0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0],
@@ -197,6 +310,7 @@ function abreFicha(f) {
       `<div class="barra" style="width:${Math.max(2, 100 * Math.sqrt(p.total / porId.fluxo.total) * 3)}%"></div>`;
     corpo += '<dl>' + chaves.map((k) => [k, valor(k, p[k])]).filter(([, v]) => v != null)
       .map(([k, v]) => `<dt>${t('f_' + k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
+    if (id === 'aves') corpo += `<p class="mais">${LINGUA === 'pt' ? 'Registro do GBIF: avistamento no mar, ave encontrada na praia ou exemplar de coleção. Mostra onde e quando alguém procurou, não quantas aves havia.' : 'GBIF record: sighting at sea, bird found on a beach, or museum specimen. It shows where and when someone looked, not how many birds there were.'}</p>`;
     if (id === 'fluxo') corpo += `<p class="mais">${fmt(100 * p.total / porId.fluxo.total, 1)}% ${t('de_total')}. ${t('fluxo_nota')}</p>`;
   }
   document.getElementById('ficha-corpo').innerHTML = corpo;
@@ -212,6 +326,7 @@ const ICONE = {
   infra: '<path d="M3 9h6a3 3 0 0 1 3 3v0a3 3 0 0 0 3 3h6M3 6v6M21 12v6"/>',
   refino: '<path d="M3 21V11l5 3V11l5 3V6h3v15zM16 9h4v12M18 6V3"/>',
   bio: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>',
+  aves: '<path d="M3 13c3-1 5-4 6-7 1 3 2 5 3 5s2-2 3-5c1 3 3 6 6 7M10 14l2 4 2-4"/>',
   abast: '<path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M4 21h11M7.5 7h4M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
   base: '<path d="M3 15c3-3 5 3 9 0s6 3 9 0M3 10c3-3 5 3 9 0s6 3 9 0"/>',
 };
@@ -223,6 +338,7 @@ const LEG = () => ({
   dutos: [[css('--gas'), LINGUA === 'pt' ? 'gás' : 'gas', 'l'], [ESCURO ? '#c9a227' : '#7a5a00', LINGUA === 'pt' ? 'petróleo e derivados' : 'oil and products', 'l']],
   campos: [[`linear-gradient(90deg, ${ESCURO ? '#5a3a10' : '#f1c27d'}, #d98a00, ${ESCURO ? '#fff1b8' : '#7a3500'})`, LINGUA === 'pt' ? 'produção 2023, de pouco a muito' : '2023 output, low to high', 'g']],
   fluxo: [[`linear-gradient(90deg, ${C.fluxo}, ${ESCURO ? '#ff8a5c' : '#e0603a'})`, LINGUA === 'pt' ? 'largura = R$ recebido · 30 maiores' : 'width = R$ received · top 30', 'g']],
+  aves: Object.entries(ESPECIE).map(([n, c]) => [c, n]),
   plataformas: [[C.plataformas, LINGUA === 'pt' ? 'tamanho = capacidade de petróleo' : 'size = oil capacity']],
 });
 function legenda(id) {
@@ -272,16 +388,33 @@ function realce() {
   mapa.addSource('realce', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   const pt = ['==', ['geometry-type'], 'Point'];
   mapa.addLayer({ id: 'realce-aureola', type: 'circle', source: 'realce', filter: ['all', pt, ['==', ['get', 'm'], 'sel']],
-    paint: { 'circle-radius': 18, 'circle-color': ['get', 'c'], 'circle-opacity': 0.22, 'circle-blur': 0.5 } });
+    paint: { 'circle-radius': ['+', ['get', 'r'], 9], 'circle-color': ['get', 'c'], 'circle-opacity': 0.22, 'circle-blur': 0.5 } });
   mapa.addLayer({ id: 'realce-anel', type: 'circle', source: 'realce', filter: pt, paint: {
-    'circle-radius': ['case', ['==', ['get', 'm'], 'sel'], 11, 9], 'circle-color': 'transparent',
+    'circle-radius': ['case', ['==', ['get', 'm'], 'sel'], ['+', ['get', 'r'], 2], ['get', 'r']], 'circle-color': 'transparent',
     'circle-stroke-color': ['case', ['==', ['get', 'm'], 'sel'], ['get', 'c'], css('--ink')],
     'circle-stroke-width': ['case', ['==', ['get', 'm'], 'sel'], 2.5, 1.5], 'circle-stroke-opacity': 0.95 } });
   mapa.addLayer({ id: 'realce-linha', type: 'line', source: 'realce', filter: ['!', pt], layout: { 'line-join': 'round', 'line-cap': 'round' },
     paint: { 'line-color': ['case', ['==', ['get', 'm'], 'sel'], ['get', 'c'], css('--ink')], 'line-width': ['case', ['==', ['get', 'm'], 'sel'], 3, 1.8], 'line-opacity': 0.9 } });
 }
+// raio do anel = raio do que está desenhado + folga, no zoom atual (mesmas contas das camadas)
+function raio(f) {
+  const z = mapa.getZoom(), p = f.properties, lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  const zt = (z0, z1) => (z - z0) / (z1 - z0);
+  let r = 6;
+  if (f.source === 'plataformas') {
+    const t = Math.sqrt(p.bbl_dia || 0) / 450, s = lerp(lerp(0.28, 0.5, t), lerp(0.6, 1.1, t), zt(3, 10));
+    r = s * 16;
+  } else if (f.source === 'refinarias') {
+    const t = Math.sqrt(p.bpd || 0) / 650; r = lerp(lerp(3, 9, t), lerp(6, 20, t), zt(3, 10));
+  } else if (f.source === 'pocos') {
+    const t = Math.sqrt(p.bbl || 0) / 15000; r = z < 8 ? lerp(1, 3, t) : lerp(lerp(1.6, 9, t), lerp(3, 18, t), zt(8, 12));
+  } else if (f.source === 'fluxo') {
+    r = lerp(1, 14, Math.sqrt(p.total || 0) / 47000);
+  } else r = lerp(2.5, 7, zt(3, 10));
+  return Math.round(Math.max(r, 3) + 4);
+}
 function marca(tipo, f) {
-  MARCAS[tipo] = f ? { type: 'Feature', geometry: f.geometry, properties: { m: tipo, c: f.source === 'fluxo' ? C.fluxo : css('--accent') } } : null;
+  MARCAS[tipo] = f ? { type: 'Feature', geometry: f.geometry, properties: { m: tipo, r: raio(f), c: f.source === 'fluxo' ? C.fluxo : css('--accent') } } : null;
   const src = mapa.getSource('realce');
   if (!src) return;
   src.setData({ type: 'FeatureCollection', features: [MARCAS.hover, MARCAS.sel].filter(Boolean) });
@@ -324,8 +457,11 @@ async function inicia() {
   textos(); gaveta(); canto();
   CAT = window.__CAT || await (await fetch('dados/camadas.json')).json();
   for (const c of CAT.camadas) porId[c.id] = c;
-  const anos = CAT.camadas.find((c) => c.id === 'leiloes') ? 2025 : 2025;
   painel();
+  const n = (id) => porId[id] ? fmt(porId[id].n) : '—';
+  document.getElementById('kpis').innerHTML = [[n('pocos'), LINGUA === 'pt' ? 'poços' : 'wells'], [n('plataformas'), LINGUA === 'pt' ? 'plataformas' : 'platforms'],
+    [porId.fluxo ? 'R$ ' + fmt(porId.fluxo.total / 1e9, 1) + (LINGUA === 'pt' ? ' bi' : ' bn') : '—', LINGUA === 'pt' ? 'royalties em 12 meses' : 'royalties in 12 months']]
+    .map(([v, r]) => `<div><b>${v}</b><span>${r}</span></div>`).join('');
   mapa = new maplibregl.Map({
     container: 'mapa', bounds: BR, fitBoundsOptions: { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } },
     style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': css('--mar1') } }] },
@@ -365,14 +501,11 @@ async function inicia() {
   }
   document.querySelector('#ficha .fecha').addEventListener('click', () => { document.getElementById('ficha').hidden = true; marca('sel', null); });
   document.getElementById('btn-casa').addEventListener('click', () => mapa.fitBounds(BR, { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } }));
-  const rng = document.getElementById('tempo-rng');
-  rng.max = anos;
-  rng.addEventListener('input', () => poeAno(+rng.value));
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || document.body.classList.contains('em-tour')) return;
     document.getElementById('ficha').hidden = true; marca('sel', null);
     document.getElementById('notas').classList.remove('aberto'); document.getElementById('btNotas').setAttribute('aria-expanded', false);
   });
 }
-window.petroleo = { liga, poeAno, porId: () => porId, C, abreFicha };
+window.petroleo = { liga, poeAno, poeMes, porId: () => porId, C, abreFicha };
 inicia();

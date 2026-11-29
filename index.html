@@ -27,17 +27,11 @@
 
 <aside id="lado" class="vidro" aria-label="Camadas">
   <button id="puxador" aria-label="Abrir ou recolher camadas"><span></span></button>
-  <header>
-    <h1>Petróleo</h1>
-    <p class="sub" data-t="sub">o petróleo e o gás do Brasil, camada por camada</p>
+  <header class="cab">
+    <div class="marca"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3S7 13.6 7 19.5a9 9 0 0 0 18 0C25 13.6 16 3 16 3z"/><path class="brilho" d="M11.6 20.5a4.6 4.6 0 0 0 3.4 4.2"/></svg>
+      <div><h1>Petróleo</h1><p class="sub" data-t="sub">o petróleo e o gás do Brasil, camada por camada</p></div></div>
+    <div id="kpis"></div>
   </header>
-  <div id="tempo" hidden>
-    <div class="tempo-cab"><span data-t="leiloes_ate">blocos arrematados até</span> <b id="tempo-ano">2025</b></div>
-    <input id="tempo-rng" type="range" min="1998" max="2025" step="1" value="2025" aria-label="Ano">
-    <div class="tempo-leg"><i class="sw" style="--c:var(--concessao)"></i><span data-t="concessao">concessão</span>
-      <i class="sw" style="--c:var(--partilha)"></i><span data-t="partilha">partilha</span>
-      <i class="sw" style="--c:var(--cessao)"></i><span data-t="cessao">cessão onerosa</span></div>
-  </div>
   <nav id="camadas"></nav>
   <footer class="pe">
     <span data-t="fonte">Dados: ANP (geoserviços, produção por poço, royalties) e IBGE.</span>
@@ -59,6 +53,20 @@
   <button class="fecha" type="button" aria-label="Fechar">✕</button>
   <div id="notas-corpo"></div>
 </section>
+<div id="linha" role="region" aria-labelledby="ln-data" hidden>
+  <div class="ln-abas" role="tablist" hidden></div>
+  <div class="ln-cab">
+    <button type="button" id="ln-play" aria-label="Animar"><span aria-hidden="true">▶</span></button>
+    <span id="ln-data" aria-live="off">2026</span>
+    <div id="ln-stats"></div>
+  </div>
+  <div class="ln-trilho">
+    <canvas id="ln-hist" aria-hidden="true"></canvas>
+    <div id="ln-cursor"></div>
+    <input id="ln-range" type="range" min="0" max="1" step="1" value="0" aria-label="Tempo">
+  </div>
+  <div class="ln-eixo"><span id="ln-ini"></span><button type="button" id="ln-tudo" hidden></button><span id="ln-fim"></span></div>
+</div>
 <button id="btn-casa" class="ctl vidro" aria-label="Voltar ao Brasil" title="Brasil">⌂</button>
 
 <script src="pipeline/vendor/maplibre-gl-4.7.1.js"></script>

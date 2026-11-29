@@ -40,11 +40,11 @@ RODADAS = {
     "OPC3": ("Oferta Permanente · Concessão 3º ciclo", "concessao", 2022),
     "OPC4": ("Oferta Permanente · Concessão 4º ciclo", "concessao", 2023),
     "OPC5": ("Oferta Permanente · Concessão 5º ciclo", "concessao", 2025),
-    "OPC6": ("Oferta Permanente · Concessão 6º ciclo", "concessao", None),
+    "OPC6": ("Oferta Permanente · Concessão 6º ciclo", "concessao", 2026),
     "OPP1": ("Oferta Permanente · Partilha 1º ciclo", "partilha", 2022),
     "OPP2": ("Oferta Permanente · Partilha 2º ciclo", "partilha", 2023),
     "OPP3": ("Oferta Permanente · Partilha 3º ciclo", "partilha", 2025),
-    "OPP4": ("Oferta Permanente · Partilha 4º ciclo", "partilha", None),
+    "OPP4": ("Oferta Permanente · Partilha 4º ciclo", "partilha", 2026),
 }
 _FONTES_LEILAO = (
     [(f"R{n}", f"bd_anp_blocos_arrematados_r{n}", "COD_BLOCO", "BACIA") for n in range(5)]
@@ -114,15 +114,6 @@ CAMADAS = [
     dict(id="setores", grupo="ep", pt="Setores", en="Sectors", tipo="poligono", saida="pmtiles", zmin=3, zmax=10,
          sql=f"SELECT NOME_SETOR AS nome, BACIA AS bacia, AMBIENTE AS ambiente, geometria FROM {G}.bd_anp_setores_maritimos "
              f"UNION ALL SELECT NOME_SETOR, BACIA, AMBIENTE, geometria FROM {G}.bd_anp_setores_terra"),
-    dict(id="sismica2d", grupo="ep", pt="Sísmica 2D", en="2D seismic", tipo="linha", saida="pmtiles", zmin=3, zmax=11,
-         sql=f"SELECT PROJETO AS projeto, OPERADORA AS operadora, {ano('INICIO')} AS ano, geometria FROM {G}.bd_anp_dados_tecnicos_sismica_2d",
-         tc=["--simplification=6", "--drop-densest-as-needed"]),
-    dict(id="sismica3d", grupo="ep", pt="Sísmica 3D", en="3D seismic", tipo="poligono", saida="pmtiles", zmin=2, zmax=11,
-         sql=f"SELECT PROJETO AS projeto, OPERADORA AS operadora, {ano('INICIO')} AS ano, geometria FROM {G}.bd_anp_dados_tecnicos_sismica_3d",
-         tc=["--simplification=4", "--coalesce-smallest-as-needed"]),
-    dict(id="naosismico", grupo="ep", pt="Levantamentos não sísmicos", en="Non-seismic surveys", tipo="poligono",
-         saida="pmtiles", zmin=3, zmax=10,
-         sql=f"SELECT OPERADORA AS operadora, TECNOLOGIA AS tecnologia, geometria FROM {G}.bd_anp_dados_tecnicos_nao_sismicos"),
     dict(id="blocos", grupo="ep", pt="Blocos sob contrato", en="Blocks under contract", tipo="poligono",
          saida="pmtiles", zmin=2, zmax=11, ligada=True,
          sql=f"SELECT NOM_BLOCO AS nome, NOM_BACIA AS bacia, OPERADOR_C AS operador, RODADA AS rodada, "
@@ -199,6 +190,13 @@ FROM {G}.bd_anp_pocos_sirgas w LEFT JOIN p ON p.poco = w.POCO""",
          zmin=0, sql=f"SELECT NOME_USINA AS nome, EMPRESA AS empresa, MUNICIPIO AS municipio, UF AS uf, try_cast(CAP_M3_DIA AS DOUBLE) AS m3_dia, geometria FROM {G}.geoanp_usinas_de_biodiesel"),
     dict(id="biometano", grupo="bio", pt="Usinas de biometano", en="Biomethane plants", tipo="ponto", saida="geojson",
          zmin=0, sql=f"SELECT EMPRESA AS nome, MUNICIPIO AS municipio, UF AS uf, MAT_PRIMA AS materia, try_cast(CP_NM3_DIA AS DOUBLE) AS m3_dia, geometria FROM {G}.geoanp_usinas_de_biometano"),
+    # ── aves marinhas (GBIF) ──
+    dict(id="aves", grupo="aves", pt="Aves marinhas migratórias", en="Migratory seabirds", tipo="ponto", saida="pmtiles",
+         zmin=0, zmax=11,
+         sql="SELECT nome_popular AS nome, especie, mes, ano, coalesce(individuos, 1) AS n, "
+             "CASE WHEN basis_of_record = 'HUMAN_OBSERVATION' THEN 'observacao' WHEN basis_of_record IN ('PRESERVED_SPECIMEN', 'MATERIAL_SAMPLE') THEN 'colecao' ELSE 'outro' END AS origem, "
+             "conjunto, geometria FROM br_gbif_aves_marinhas.ocorrencias WHERE mes IS NOT NULL",
+         tc=["-r1", "--drop-densest-as-needed"]),
     # ── abastecimento ──
     dict(id="postos", grupo="abast", pt="Postos e revendas", en="Fuel stations", tipo="ponto", saida="pmtiles",
          zmin=4, zmax=13,
@@ -214,6 +212,7 @@ GRUPOS = [
     ("infra", "Escoamento e transporte", "Transport"),
     ("refino", "Refino e processamento", "Refining & processing"),
     ("bio", "Biocombustíveis", "Biofuels"),
+    ("aves", "Vida marinha", "Marine life"),
     ("abast", "Abastecimento", "Retail"),
     ("base", "Base", "Base"),
 ]
