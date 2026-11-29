@@ -467,7 +467,7 @@ async function inicia() {
   mapa = new maplibregl.Map({
     container: 'mapa', bounds: BR, fitBoundsOptions: { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } },
     style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': css('--mar1') } }] },
-    hash: 'v', attributionControl: { compact: true, customAttribution: 'ANP · IBGE · GBIF.org' }, maxZoom: 14, minZoom: 2,
+    hash: 'v', attributionControl: { compact: true, customAttribution: 'ANP · IBGE · GBIF.org' }, maxZoom: 15, minZoom: 2, maxPitch: 75,
     pixelRatio: Math.min(devicePixelRatio || 1, 2), dragRotate: false, pitchWithRotate: false, fadeDuration: 0,
     cancelPendingTileRequestsWhileZooming: true,
   });
@@ -502,6 +502,7 @@ async function inicia() {
     mapa.getCanvas().addEventListener('mouseleave', () => marca('hover', null));
   }
   document.querySelector('#ficha .fecha').addEventListener('click', () => { document.getElementById('ficha').hidden = true; marca('sel', null); });
+  document.getElementById('btn-3d').addEventListener('click', () => modo3D(!estado.tres));
   document.getElementById('btn-casa').addEventListener('click', () => mapa.fitBounds(BR, { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } }));
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || document.body.classList.contains('em-tour')) return;
@@ -509,5 +510,39 @@ async function inicia() {
     document.getElementById('notas').classList.remove('aberto'); document.getElementById('btNotas').setAttribute('aria-expanded', false);
   });
 }
-window.petroleo = { liga, poeAno, poeMes, porId: () => porId, C, abreFicha };
+// ── 3D: inclina, libera a rotação e carrega o three.js só agora ──
+const URL3 = new URL('pipeline/vendor/three-0.170.0.module.min.js', location.href).href;
+const URL_TRES = new URL('tres.js', location.href).href;
+let tres = null;
+async function modo3D(on) {
+  const b = document.getElementById('btn-3d');
+  b.setAttribute('aria-pressed', on);
+  if (on) {
+    mapa.dragRotate.enable(); mapa.touchZoomRotate.enableRotation(); mapa.touchPitch.enable();
+    if (!estado.ligadas.has('plataformas')) liga('plataformas');
+    if (!tres) {
+      b.classList.add('carregando');
+      try {
+        const { criaCamada3D } = await import(URL_TRES);
+        const geo = await (await fetch(url(porId.plataformas.arquivo))).json();
+        tres = await criaCamada3D({ maplibregl, mapa, plataformas: geo, url3: URL3,
+          cores: { chama: '#ff5a14', riser: ESCURO ? '#7fb3d9' : '#33536b', agua: ESCURO ? '#0d3050' : '#5f93b5', brilho: '#ffffff' } });
+      } finally { b.classList.remove('carregando'); }
+    }
+    if (!mapa.getLayer('plataformas-3d')) mapa.addLayer(tres.camada, mapa.getLayer('realce-aureola') ? 'realce-aureola' : undefined);
+    for (const l of ['plataformas-pt', 'plataformas-halo']) if (mapa.getLayer(l)) mapa.setLayoutProperty(l, 'visibility', 'none');
+    // no 3D o mar aparece: preenchimentos ficam leves
+    for (const [l, op] of [['campos-fill', 0.22], ['blocos-fill', 0.08], ['leiloes-fill', 0.12]]) if (mapa.getLayer(l)) mapa.setPaintProperty(l, 'fill-opacity', op);
+    if (mapa.getPitch() < 30) mapa.easeTo({ pitch: 62, bearing: mapa.getBearing() || -20, zoom: Math.max(mapa.getZoom(), 8.5), duration: 1400 });
+  } else {
+    if (mapa.getLayer('plataformas-3d')) mapa.removeLayer('plataformas-3d');
+    if (estado.ligadas.has('plataformas')) for (const l of ['plataformas-pt', 'plataformas-halo']) if (mapa.getLayer(l)) mapa.setLayoutProperty(l, 'visibility', 'visible');
+    for (const [l, op] of [['campos-fill', 0.75], ['blocos-fill', 0.22], ['leiloes-fill', 0.35]]) if (mapa.getLayer(l)) mapa.setPaintProperty(l, 'fill-opacity', op);
+    mapa.easeTo({ pitch: 0, bearing: 0, duration: 900 });
+    mapa.dragRotate.disable(); mapa.touchZoomRotate.disableRotation();
+  }
+  estado.tres = on;
+}
+
+window.petroleo = { liga, poeAno, poeMes, modo3D, porId: () => porId, C, abreFicha };
 inicia();

@@ -58,6 +58,10 @@ for (const f of ["favicon.svg", "apple-touch-icon.png", "icon-512.png", "manifes
   if (existsSync(join(ROOT, f))) copyFileSync(join(ROOT, f), join(DIST, f));
 if (existsSync(join(ROOT, "tour"))) cpSync(join(ROOT, "tour"), join(DIST, "tour"), { recursive: true });
 writeFileSync(join(DIST, ".nojekyll"), "");
+// 3D: só baixa quando o visitante liga; o three.js vai como veio (já minificado)
+mkdirSync(join(DIST, "pipeline", "vendor"), { recursive: true });
+copyFileSync(join(ROOT, "pipeline/vendor/three-0.170.0.module.min.js"), join(DIST, "pipeline/vendor/three-0.170.0.module.min.js"));
+writeFileSync(join(DIST, "tres.js"), (await terser(ler("tres.js"), { module: true, compress: { passes: 2 }, mangle: true })).code);
 
 const kb = (n) => (n / 1024).toFixed(1) + " KB";
 const gz = (p) => Bun.gzipSync(readFileSync(join(DIST, p))).length;
