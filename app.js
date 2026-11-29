@@ -160,9 +160,14 @@ function liga(id, on = true) {
   const b = document.querySelector(`.cam[data-id="${id}"]`);
   if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   if (id === 'leiloes' || id === 'aves') Linha.camada(id, on);
+  if (on) topo();
+  if (tres && estado.tres) terra3D(id, on);
   if (id === 'fluxo') on ? anima() : null;
 }
 
+function topo() {
+  for (const l of ['plataformas-3d', 'realce-aureola', 'realce-anel', 'realce-linha']) if (mapa.getLayer(l)) mapa.moveLayer(l);
+}
 function filtroMes() { return estado.mes ? ['==', ['get', 'mes'], estado.mes] : true; }
 function filtroAno() { return ['<=', ['coalesce', ['get', 'ano'], 2026], estado.ano]; }
 function poeAno(a) {
@@ -503,6 +508,7 @@ async function inicia() {
   }
   document.querySelector('#ficha .fecha').addEventListener('click', () => { document.getElementById('ficha').hidden = true; marca('sel', null); });
   document.getElementById('btn-3d').addEventListener('click', () => modo3D(!estado.tres));
+  mapa.on('moveend', () => { if (estado.tres) postos3D(); });
   document.getElementById('btn-casa').addEventListener('click', () => mapa.fitBounds(BR, { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } }));
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || document.body.classList.contains('em-tour')) return;
@@ -510,6 +516,32 @@ async function inicia() {
     document.getElementById('notas').classList.remove('aberto'); document.getElementById('btNotas').setAttribute('aria-expanded', false);
   });
 }
+// modelinhos 3D das camadas de pontos em terra; postos só a partir do zoom 12, com o que está à vista
+const TERRA3D = ['refinarias', 'terminais_liq', 'terminais_gnl', 'upgn', 'ppgn', 'petroquimicas', 'formuladores', 'solventes', 'etanol', 'biodiesel', 'biometano', 'postos'];
+const cacheGeo = {};
+// no 3D, o círculo 2D some quando o modelinho já se lê (zoom 11 a 13); fora do 3D volta inteiro
+function some2D(id, on) {
+  const l = id + '-pt';
+  if (!mapa.getLayer(l)) return;
+  mapa.setPaintProperty(l, 'circle-opacity', on ? ['interpolate', ['linear'], ['zoom'], 11, id === 'postos' ? 0.75 : 1, 13, 0] : id === 'postos' ? 0.75 : 1);
+  mapa.setPaintProperty(l, 'circle-stroke-opacity', on ? ['interpolate', ['linear'], ['zoom'], 11, 1, 13, 0] : 1);
+}
+async function terra3D(id, on) {
+  if (!TERRA3D.includes(id)) return;
+  some2D(id, on);
+  if (!on) return tres.mostra(id, false);
+  if (id === 'postos') return postos3D();
+  cacheGeo[id] ||= await (await fetch(url(porId[id].arquivo))).json();
+  tres.poeTerra(id, cacheGeo[id].features);
+}
+function postos3D() {
+  if (!tres || !estado.tres || !estado.ligadas.has('postos')) return;
+  if (mapa.getZoom() < 12) return tres.poeTerra('postos', []);
+  const vistos = new Map();
+  for (const f of mapa.querySourceFeatures('postos', { sourceLayer: 'postos' })) vistos.set(f.id ?? f.geometry.coordinates.join(), f);
+  tres.poeTerra('postos', [...vistos.values()].slice(0, 3000));
+}
+
 // ── 3D: inclina, libera a rotação e carrega o three.js só agora ──
 const URL3 = new URL('pipeline/vendor/three-0.170.0.module.min.js', location.href).href;
 const URL_TRES = new URL('tres.js', location.href).href;
@@ -529,14 +561,20 @@ async function modo3D(on) {
           cores: { chama: '#ff5a14', riser: ESCURO ? '#7fb3d9' : '#33536b', agua: ESCURO ? '#0d3050' : '#5f93b5', brilho: '#ffffff' } });
       } finally { b.classList.remove('carregando'); }
     }
-    if (!mapa.getLayer('plataformas-3d')) mapa.addLayer(tres.camada, mapa.getLayer('realce-aureola') ? 'realce-aureola' : undefined);
-    for (const l of ['plataformas-pt', 'plataformas-halo']) if (mapa.getLayer(l)) mapa.setLayoutProperty(l, 'visibility', 'none');
+    if (!mapa.getLayer('plataformas-3d')) mapa.addLayer(tres.camada);
+    topo();
+    for (const id of TERRA3D) if (estado.ligadas.has(id)) terra3D(id, true);
+    // de longe o modelo teria poucos pixels (o teto evita colisão): o ícone segue por cima e some entre z10 e z12
+    if (mapa.getLayer('plataformas-pt')) mapa.setPaintProperty('plataformas-pt', 'icon-opacity', ['interpolate', ['linear'], ['zoom'], 10, 1, 12, 0]);
+    if (mapa.getLayer('plataformas-halo')) mapa.setLayoutProperty('plataformas-halo', 'visibility', 'none');
     // no 3D o mar aparece: preenchimentos ficam leves
     for (const [l, op] of [['campos-fill', 0.22], ['blocos-fill', 0.08], ['leiloes-fill', 0.12]]) if (mapa.getLayer(l)) mapa.setPaintProperty(l, 'fill-opacity', op);
     if (mapa.getPitch() < 30) mapa.easeTo({ pitch: 62, bearing: mapa.getBearing() || -20, zoom: Math.max(mapa.getZoom(), 8.5), duration: 1400 });
   } else {
     if (mapa.getLayer('plataformas-3d')) mapa.removeLayer('plataformas-3d');
-    if (estado.ligadas.has('plataformas')) for (const l of ['plataformas-pt', 'plataformas-halo']) if (mapa.getLayer(l)) mapa.setLayoutProperty(l, 'visibility', 'visible');
+    if (mapa.getLayer('plataformas-pt')) mapa.setPaintProperty('plataformas-pt', 'icon-opacity', 1);
+    for (const id of TERRA3D) some2D(id, false);
+    if (estado.ligadas.has('plataformas') && mapa.getLayer('plataformas-halo')) mapa.setLayoutProperty('plataformas-halo', 'visibility', 'visible');
     for (const [l, op] of [['campos-fill', 0.75], ['blocos-fill', 0.22], ['leiloes-fill', 0.35]]) if (mapa.getLayer(l)) mapa.setPaintProperty(l, 'fill-opacity', op);
     mapa.easeTo({ pitch: 0, bearing: 0, duration: 900 });
     mapa.dragRotate.disable(); mapa.touchZoomRotate.disableRotation();
