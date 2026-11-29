@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Petróleo · o mapa do petróleo e do gás no Brasil</title>
+<meta name="description" content="Poços, campos, plataformas, leilões, dutos, refinarias, usinas e postos: todas as camadas da ANP num mapa só, e para onde vão os royalties.">
+<meta name="theme-color" content="#06090d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Petróleo · o mapa do petróleo e do gás no Brasil">
+<meta property="og:description" content="31 mil poços, 183 plataformas, 27 anos de leilões e o caminho dos royalties até os municípios, com os dados da ANP.">
+<meta property="og:image" content="og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="pipeline/vendor/maplibre-gl-4.7.1.js" as="script">
+<link rel="preload" href="dados/camadas.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="pipeline/vendor/maplibre-gl-4.7.1.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<div id="mapa" role="application" aria-label="Mapa"></div>
+
+<aside id="lado" class="vidro" aria-label="Camadas">
+  <button id="puxador" aria-label="Abrir ou recolher camadas"><span></span></button>
+  <header>
+    <h1>Petróleo</h1>
+    <p class="sub" data-t="sub">o petróleo e o gás do Brasil, camada por camada</p>
+  </header>
+  <div id="tempo" hidden>
+    <div class="tempo-cab"><span data-t="leiloes_ate">blocos arrematados até</span> <b id="tempo-ano">2025</b></div>
+    <input id="tempo-rng" type="range" min="1998" max="2025" step="1" value="2025" aria-label="Ano">
+    <div class="tempo-leg"><i class="sw" style="--c:var(--concessao)"></i><span data-t="concessao">concessão</span>
+      <i class="sw" style="--c:var(--partilha)"></i><span data-t="partilha">partilha</span>
+      <i class="sw" style="--c:var(--cessao)"></i><span data-t="cessao">cessão onerosa</span></div>
+  </div>
+  <nav id="camadas"></nav>
+  <footer class="pe">
+    <span data-t="fonte">Dados: ANP (geoserviços, produção por poço, royalties) e IBGE.</span>
+    <button id="btn-tour" class="tour-abrir" hidden data-t="ver_filme">▶ ver o filme (2 min)</button>
+    <span class="idioma"><a href="?lang=pt">pt</a> · <a href="?lang=en">en</a></span>
+  </footer>
+</aside>
+
+<section id="ficha" class="vidro" hidden aria-live="polite">
+  <button class="fecha" aria-label="Fechar">✕</button>
+  <div id="ficha-corpo"></div>
+</section>
+
+<div id="canto">
+  <button id="btn-casa" class="ctl vidro" aria-label="Voltar ao Brasil" title="Brasil">⌂</button>
+  <button id="btn-som" class="ctl vidro" aria-label="Som" title="Som" hidden>♪</button>
+</div>
+
+<script src="pipeline/vendor/maplibre-gl-4.7.1.js"></script>
+<script src="pipeline/vendor/pmtiles-3.2.1.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

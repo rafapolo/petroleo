@@ -1,0 +1,58 @@
+name: Publica no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    # o que nunca chega ao dist/: um push só de documentação ou de pipeline não troca o cache dos visitantes
+    paths-ignore:
+      - '**.md'
+      - 'design/**'
+      - 'pipeline/*.py'
+      - 'scripts/serve.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# um push novo cancela o deploy anterior em vez de esperar na fila
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  # um job só: build e deploy no mesmo runner, sem esperar um segundo
+  publica:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.tentativa.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+      # sem o chromium do playwright aqui: o build já recusa dado ausente; o teste de navegador roda em testes.yml
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          retention-days: 3
+      # o deploy às vezes não acha o artefato recém-enviado: tenta, espera 30 s e tenta de novo
+      - id: tentativa
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.tentativa.outcome == 'failure'
+        run: sleep 30
+      - id: deployment
+        if: steps.tentativa.outcome == 'failure'
+        uses: actions/deploy-pages@v5

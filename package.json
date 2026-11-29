@@ -1,0 +1,18 @@
+{
+  "name": "petroleo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dados": "python3 pipeline/exporta.py && python3 pipeline/fluxo.py",
+    "build": "bun scripts/build.js",
+    "dev": "bun scripts/serve.ts 8790 .",
+    "dist": "bun scripts/serve.ts 8791 dist",
+    "test": "bun test tests"
+  },
+  "devDependencies": {
+    "html-minifier-terser": "7.2.0",
+    "terser": "5.48.0",
+    "lightningcss": "1.30.1",
+    "playwright": "1.62.0"
+  }
+}
