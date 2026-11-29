@@ -13,10 +13,10 @@ const I18N = {
 <li><b>Leilões</b>: todas as rodadas, da Rodada Zero (1998) à Oferta Permanente, numa camada com ano e regime.</li>
 <li><b>Royalties</b>: royalties e participação especial pagos aos municípios de nov/2024 a out/2025. A ANP não publica de qual campo sai cada pagamento: o arco parte do centro da produção confrontante ao estado.</li></ul>
 <h4>Fontes</h4>
-<p>ANP: geoserviços (camadas), produção de petróleo e gás por poço, royalties e participação especial. IBGE: limites estaduais e sedes municipais.</p>
+<p>ANP: geoserviços (camadas), produção de petróleo e gás por poço, royalties e participação especial. IBGE: limites estaduais e sedes municipais. Aves: ocorrências do <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a>, com a licença de cada conjunto de dados (CC0 ou CC BY), de museus, monitoramentos de praia e observadores.</p>
 <p>Código e método: <a href="https://github.com/rafapolo/petroleo" target="_blank" rel="noopener">github.com/rafapolo/petroleo</a></p>`,
     leiloes_ate: 'blocos arrematados até', concessao: 'concessão', partilha: 'partilha', cessao: 'cessão onerosa',
-    fonte: 'Dados: ANP (geoserviços, produção por poço, royalties) e IBGE.', ver_filme: '▶ ver o filme (2 min)',
+    fonte: 'Dados: ANP (geoserviços, produção por poço, royalties), IBGE e GBIF.org.', ver_filme: '▶ ver o filme (2 min)',
     feicoes: 'feições', municipios: 'municípios', nenhum: 'nada aqui', recebeu: 'recebeu',
     janela: 'nov/2024 a out/2025', de_total: 'do total pago a municípios',
     fluxo_nota: 'A ANP publica quanto cada município recebe, não de qual campo: o arco sai do centro da produção confrontante ao estado.',
@@ -48,10 +48,10 @@ const I18N = {
 <li><b>Licensing rounds</b>: every round, from Round Zero (1998) to the Permanent Offer, in one layer with year and regime.</li>
 <li><b>Royalties</b>: royalties and special participation paid to municipalities from Nov 2024 to Oct 2025. ANP does not publish which field each payment comes from: each arc starts at the centre of the production off the state’s coast.</li></ul>
 <h4>Sources</h4>
-<p>ANP: geoservices (layers), oil and gas production per well, royalties and special participation. IBGE: state boundaries and municipal seats.</p>
+<p>ANP: geoservices (layers), oil and gas production per well, royalties and special participation. IBGE: state boundaries and municipal seats. Birds: occurrences from <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a>, under each dataset’s licence (CC0 or CC BY), from museums, beach monitoring and observers.</p>
 <p>Code and method: <a href="https://github.com/rafapolo/petroleo" target="_blank" rel="noopener">github.com/rafapolo/petroleo</a></p>`,
     leiloes_ate: 'blocks awarded up to', concessao: 'concession', partilha: 'production sharing', cessao: 'transfer of rights',
-    fonte: 'Data: ANP (geoservices, production per well, royalties) and IBGE.', ver_filme: '▶ watch the film (2 min)',
+    fonte: 'Data: ANP (geoservices, production per well, royalties), IBGE and GBIF.org.', ver_filme: '▶ watch the film (2 min)',
     feicoes: 'features', municipios: 'municipalities', nenhum: 'nothing here', recebeu: 'received',
     janela: 'Nov 2024 to Oct 2025', de_total: 'of everything paid to municipalities',
     fluxo_nota: 'ANP publishes how much each municipality receives, not from which field: each arc starts at the centre of the production off its state.',
@@ -71,12 +71,8 @@ const I18N = {
     oleo_transferencia: 'oil transfer pipeline', oleo_escoamento: 'oil gathering pipeline',
   },
 };
-const LINGUA = (() => {
-  const q = new URLSearchParams(location.search).get('lang');
-  if (q === 'pt' || q === 'en') { try { localStorage.setItem('petroleo-lingua', q); } catch (e) {} return q; }
-  try { const s = localStorage.getItem('petroleo-lingua'); if (s) return s; } catch (e) {}
-  return 'pt';
-})();
+// português por padrão; inglês só com ?lang=en (o link fica compartilhável no idioma de quem mandou)
+const LINGUA = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'pt';
 const LOC = LINGUA === 'pt' ? 'pt-BR' : 'en-US';
 function t(k) { return (I18N[LINGUA] && I18N[LINGUA][k]) ?? I18N.pt[k] ?? k; }
 document.documentElement.lang = LOC;

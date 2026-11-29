@@ -349,13 +349,15 @@ function legenda(id) {
 
 function painel() {
   const nav = document.getElementById('camadas');
-  const grupos = CAT.grupos.filter((g) => CAT.camadas.some((c) => c.grupo === g.id));
-  nav.innerHTML = grupos.map((g) => `<section class="grupo"><h2><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[g.id] || ''}</svg>${g[LINGUA] || g.pt}</h2>` +
+  const FIM = ['leiloes', 'base'];
+  const grupos = CAT.grupos.filter((g) => CAT.camadas.some((c) => c.grupo === g.id))
+    .sort((a, b) => FIM.indexOf(a.id) - FIM.indexOf(b.id));
+  nav.innerHTML = grupos.map((g) => `<details class="grupo" ${FIM.includes(g.id) ? '' : 'open'}><summary><h2><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[g.id] || ''}</svg>${g[LINGUA] || g.pt}</h2></summary>` +
     CAT.camadas.filter((c) => c.grupo === g.id).map((c) => {
       const forma = c.tipo === 'ponto' ? 'ponto' : (c.tipo === 'linha' || c.tipo === 'fluxo') ? 'linha' : '';
       return `<button class="cam" data-id="${c.id}" aria-pressed="false" style="--c:${C[c.id] || css('--accent')}">` +
         `<i class="sw ${forma}"></i><span class="nome">${c[LINGUA] || c.pt}</span><span class="n">${fmt(c.n)}</span></button>` + legenda(c.id);
-    }).join('') + '</section>').join('');
+    }).join('') + '</details>').join('');
   nav.addEventListener('click', (e) => {
     const b = e.target.closest('.cam');
     if (b) liga(b.dataset.id, !estado.ligadas.has(b.dataset.id));
@@ -460,12 +462,12 @@ async function inicia() {
   painel();
   const n = (id) => porId[id] ? fmt(porId[id].n) : '—';
   document.getElementById('kpis').innerHTML = [[n('pocos'), LINGUA === 'pt' ? 'poços' : 'wells'], [n('plataformas'), LINGUA === 'pt' ? 'plataformas' : 'platforms'],
-    [porId.fluxo ? 'R$ ' + fmt(porId.fluxo.total / 1e9, 1) + (LINGUA === 'pt' ? ' bi' : ' bn') : '—', LINGUA === 'pt' ? 'royalties em 12 meses' : 'royalties in 12 months']]
+    [porId.fluxo ? 'R$ ' + fmt(porId.fluxo.total / 1e9, 1) + (LINGUA === 'pt' ? ' bi' : ' bn') : '—', LINGUA === 'pt' ? 'royalties e PE, 12 meses' : 'royalties + SP, 12 months']]
     .map(([v, r]) => `<div><b>${v}</b><span>${r}</span></div>`).join('');
   mapa = new maplibregl.Map({
     container: 'mapa', bounds: BR, fitBoundsOptions: { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } },
     style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': css('--mar1') } }] },
-    hash: 'v', attributionControl: { compact: true, customAttribution: 'ANP · IBGE' }, maxZoom: 14, minZoom: 2,
+    hash: 'v', attributionControl: { compact: true, customAttribution: 'ANP · IBGE · GBIF.org' }, maxZoom: 14, minZoom: 2,
     pixelRatio: Math.min(devicePixelRatio || 1, 2), dragRotate: false, pitchWithRotate: false, fadeDuration: 0,
     cancelPendingTileRequestsWhileZooming: true,
   });

@@ -22,19 +22,22 @@ let html = ler("index.html");
 const cat = JSON.parse(ler("dados/camadas.json"));
 for (const c of cat.camadas) if (!existsSync(join(ROOT, "dados", c.arquivo))) throw new Error(`dados/${c.arquivo} não existe: rode bun run dados`);
 
-// JS: scripts locais na ordem da página, MapLibre já minificado entra como está
+// JS em dois arquivos com hash: vendor (MapLibre + pmtiles, quase nunca muda) e app (o que muda a cada
+// deploy). Quem volta só baixa o app de novo.
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>\n?/g)];
-let js = "";
+let vendor = "", app = "";
 for (const [, src] of scripts) {
   const code = ler(src);
-  js += (src.includes("vendor/maplibre") ? code : (await terser(code, { compress: { passes: 2 }, mangle: true, format: { comments: false } })).code) + "\n;";
+  if (src.includes("vendor/")) vendor += (src.includes("maplibre") ? code : (await terser(code, { compress: { passes: 2 }, mangle: true, format: { comments: false } })).code) + "\n;";
+  else app += (await terser(code, { compress: { passes: 2 }, mangle: true, format: { comments: false } })).code + "\n;";
 }
-const jsNome = `js/app.${hash(js)}.js`;
-writeFileSync(join(DIST, jsNome), js);
+const vendorNome = `js/vendor.${hash(vendor)}.js`, jsNome = `js/app.${hash(app)}.js`;
+writeFileSync(join(DIST, vendorNome), vendor);
+writeFileSync(join(DIST, jsNome), app);
 for (const s of scripts) html = html.replace(s[0], "");
-html = html.replace(/<link rel="preload" href="pipeline\/vendor\/maplibre[^>]+>/, `<link rel="preload" href="${jsNome}" as="script">`);
+html = html.replace(/<link rel="preload" href="pipeline\/vendor\/maplibre[^>]+>/, `<link rel="preload" href="${vendorNome}" as="script"><link rel="preload" href="${jsNome}" as="script">`);
 html = html.replace(/<link rel="preload" href="dados\/camadas.json"[^>]+>\n?/, "");
-html = html.replace("</body>", `<script>window.__CAT=${JSON.stringify(cat)}</script><script src="${jsNome}"></script>\n` +
+html = html.replace("</body>", `<script>window.__CAT=${JSON.stringify(cat)}</script><script src="${vendorNome}"></script><script src="${jsNome}"></script>\n` +
   `<script>if(location.protocol!=='file:'&&'serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script></body>`);
 
 // CSS: tudo embutido e minificado
@@ -59,6 +62,6 @@ writeFileSync(join(DIST, ".nojekyll"), "");
 const kb = (n) => (n / 1024).toFixed(1) + " KB";
 const gz = (p) => Bun.gzipSync(readFileSync(join(DIST, p))).length;
 console.log(`index.html ${kb(statSync(join(DIST, "index.html")).size)} (${kb(gz("index.html"))} gzip)`);
-console.log(`${jsNome} ${kb(statSync(join(DIST, jsNome)).size)} (${kb(gz(jsNome))} gzip)`);
+for (const f of [vendorNome, jsNome]) console.log(`${f} ${kb(statSync(join(DIST, f)).size)} (${kb(gz(f))} gzip)`);
 const dados = cat.camadas.reduce((s, c) => s + c.bytes, 0);
 console.log(`dados/ ${(dados / 1e6).toFixed(1)} MB em ${cat.camadas.length} camadas (PMTiles lidos por pedaços); sw petroleo-${sha}`);
