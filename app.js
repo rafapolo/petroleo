@@ -552,17 +552,20 @@ function postos3D() {
 // ── 3D: inclina, libera a rotação e carrega o three.js só agora ──
 const URL3 = new URL('pipeline/vendor/three-0.170.0.module.min.js', location.href).href;
 const URL_TRES = new URL('tres.js', location.href).href;
-let tres = null;
+let tres = null, carga3D = null;
 async function modo3D(on, { semVoo = false } = {}) {
+  estado.tres = on;   // já no começo: o tour pode ler o estado enquanto o three.js carrega
   if (on) {
     if (!estado.ligadas.has('plataformas')) liga('plataformas');
     if (!tres) {
-      try {
+      carga3D ||= (async () => {
         const { criaCamada3D } = await import(URL_TRES);
         const geo = await (await fetch(url(porId.plataformas.arquivo))).json();
-        tres = await criaCamada3D({ maplibregl, mapa, plataformas: geo, url3: URL3,
+        return criaCamada3D({ maplibregl, mapa, plataformas: geo, url3: URL3,
           cores: { chama: '#ff5a14', riser: ESCURO ? '#7fb3d9' : '#33536b', agua: ESCURO ? '#0d3050' : '#5f93b5', brilho: '#ffffff' } });
-      } catch (e) { console.warn('3D', e); return; }
+      })();
+      try { tres = await carga3D; } catch (e) { console.warn('3D', e); carga3D = null; estado.tres = false; return; }
+      if (!estado.tres) return;   // desligaram enquanto carregava
     }
     if (!mapa.getLayer('plataformas-3d')) mapa.addLayer(tres.camada);
     topo();
@@ -582,7 +585,6 @@ async function modo3D(on, { semVoo = false } = {}) {
     for (const [l, op] of [['campos-fill', 0.75], ['blocos-fill', 0.22], ['leiloes-fill', 0.35]]) if (mapa.getLayer(l)) mapa.setPaintProperty(l, 'fill-opacity', op);
     if (!semVoo) mapa.easeTo({ pitch: 0, bearing: 0, duration: 900 });
   }
-  estado.tres = on;
 }
 
 window.petroleo = { liga, poeAno, poeMes, modo3D, cat: () => CAT, porId: () => porId, C, abreFicha };
