@@ -1,7 +1,7 @@
 /* Moldura do tour. Troque as variáveis pelas cores e letras do site. */
 :root {
-  --tour-acento: #d9a441; --tour-papel: #efe6d2; --tour-fundo: #121211;
-  --tour-titulo: Georgia, serif; --tour-ui: system-ui, sans-serif;
+  --tour-acento: #ffb000; --tour-papel: #eef0f2; --tour-fundo: #05080c;
+  --tour-titulo: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --tour-ui: ui-sans-serif, system-ui, sans-serif;
   --tour-faixa: clamp(56px, calc((100vh - 100vw / 2.39) / 2), 16vh);
 }
 body.em-tour { overflow: hidden; }

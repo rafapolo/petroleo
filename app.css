@@ -191,3 +191,7 @@ body.em-tour #ctls { display: none !important; }
   .ctl { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { #lado { transition: none; } }
+
+/* filme puro: durante o tour só o mapa e a moldura */
+body.em-tour #lado, body.em-tour #ficha, body.em-tour #canto, body.em-tour #ctls, body.em-tour #linha, body.em-tour #notas,
+body.em-tour .maplibregl-ctrl-bottom-right { display: none !important; }

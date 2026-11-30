@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dados": "python3 pipeline/exporta.py && python3 pipeline/fluxo.py && python3 pipeline/series.py",
+    "dados": "python3 pipeline/exporta.py && python3 pipeline/fluxo.py && python3 pipeline/series.py && python3 pipeline/fatos.py",
     "build": "bun scripts/build.js",
     "dev": "bun scripts/serve.ts 8790 .",
     "dist": "bun scripts/serve.ts 8791 dist",

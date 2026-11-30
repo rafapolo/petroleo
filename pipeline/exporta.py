@@ -88,7 +88,8 @@ def main():
     (DADOS / "tiles").mkdir(parents=True, exist_ok=True)
     so = sys.argv[sys.argv.index("--so") + 1].split(",") if "--so" in sys.argv else None
     cat_p = DADOS / "camadas.json"
-    antigo = {c["id"]: c for c in json.loads(cat_p.read_text())["camadas"]} if cat_p.exists() else {}
+    cat_velho = json.loads(cat_p.read_text()) if cat_p.exists() else {}
+    antigo = {c["id"]: c for c in cat_velho.get("camadas", [])}
     cols = colunas()
     for c in CAMADAS:
         if so and c["id"] not in so:
@@ -121,7 +122,8 @@ def main():
             "bytes": alvo.stat().st_size}
         print(f"{c['id']:<18} {n:>7} feições  {alvo.stat().st_size / 1e6:6.2f} MB  {time.time() - t0:5.1f}s", flush=True)
     ordem = [c["id"] for c in CAMADAS]
-    cat = {"grupos": [{"id": g, "pt": pt, "en": en} for g, pt, en in GRUPOS],
+    cat = {**{k: v for k, v in cat_velho.items() if k not in ("grupos", "camadas")},
+           "grupos": [{"id": g, "pt": pt, "en": en} for g, pt, en in GRUPOS],
            "camadas": [antigo[i] for i in ordem if i in antigo] + [c for i, c in antigo.items() if i not in ordem]}
     if "dinheiro" in antigo.get("fluxo", {}).get("grupo", ""):
         cat["grupos"].insert(1, {"id": "dinheiro", "pt": "Royalties", "en": "Royalties"})

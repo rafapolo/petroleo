@@ -123,7 +123,7 @@ const NUMERO = new Set(['bbl', 'gas', 'bbl_dia', 'gas_dia', 'prof', 'lamina', 'k
 
 let mapa, CAT, porId = {};
 const estado = { ligadas: new Set(), ano: 2026, mes: 0, animando: 0 };
-window.__estado = () => ({ ligadas: [...estado.ligadas].sort(), ano: estado.ano,
+window.__estado = () => ({ ligadas: [...estado.ligadas].sort(), ano: estado.ano, mes: estado.mes, tres: !!estado.tres,
   camera: mapa && { centro: mapa.getCenter().toArray(), zoom: mapa.getZoom(), pitch: mapa.getPitch(), bearing: mapa.getBearing() } });
 
 function url(arq) { return new URL('dados/' + arq, location.href).href; }
@@ -546,7 +546,7 @@ function postos3D() {
 const URL3 = new URL('pipeline/vendor/three-0.170.0.module.min.js', location.href).href;
 const URL_TRES = new URL('tres.js', location.href).href;
 let tres = null;
-async function modo3D(on) {
+async function modo3D(on, { semVoo = false } = {}) {
   const b = document.getElementById('btn-3d');
   b.setAttribute('aria-pressed', on);
   if (on) {
@@ -569,18 +569,18 @@ async function modo3D(on) {
     if (mapa.getLayer('plataformas-halo')) mapa.setLayoutProperty('plataformas-halo', 'visibility', 'none');
     // no 3D o mar aparece: preenchimentos ficam leves
     for (const [l, op] of [['campos-fill', 0.22], ['blocos-fill', 0.08], ['leiloes-fill', 0.12]]) if (mapa.getLayer(l)) mapa.setPaintProperty(l, 'fill-opacity', op);
-    if (mapa.getPitch() < 30) mapa.easeTo({ pitch: 62, bearing: mapa.getBearing() || -20, zoom: Math.max(mapa.getZoom(), 8.5), duration: 1400 });
+    if (!semVoo && mapa.getPitch() < 30) mapa.easeTo({ pitch: 62, bearing: mapa.getBearing() || -20, zoom: Math.max(mapa.getZoom(), 8.5), duration: 1400 });
   } else {
     if (mapa.getLayer('plataformas-3d')) mapa.removeLayer('plataformas-3d');
     if (mapa.getLayer('plataformas-pt')) mapa.setPaintProperty('plataformas-pt', 'icon-opacity', 1);
     for (const id of TERRA3D) some2D(id, false);
     if (estado.ligadas.has('plataformas') && mapa.getLayer('plataformas-halo')) mapa.setLayoutProperty('plataformas-halo', 'visibility', 'visible');
     for (const [l, op] of [['campos-fill', 0.75], ['blocos-fill', 0.22], ['leiloes-fill', 0.35]]) if (mapa.getLayer(l)) mapa.setPaintProperty(l, 'fill-opacity', op);
-    mapa.easeTo({ pitch: 0, bearing: 0, duration: 900 });
+    if (!semVoo) mapa.easeTo({ pitch: 0, bearing: 0, duration: 900 });
     mapa.dragRotate.disable(); mapa.touchZoomRotate.disableRotation();
   }
   estado.tres = on;
 }
 
-window.petroleo = { liga, poeAno, poeMes, modo3D, porId: () => porId, C, abreFicha };
+window.petroleo = { liga, poeAno, poeMes, modo3D, cat: () => CAT, porId: () => porId, C, abreFicha };
 inicia();
