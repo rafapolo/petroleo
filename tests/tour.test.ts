@@ -106,7 +106,18 @@ test("som: soa sem estourar, pausa suspende, ♪ silencia e lembra", () => com("
 test("a música sai do que está à vista e o zoom abre as camadas; o mesmo lugar soa igual", () => com("", async (pg) => {
   if (!(await roda<boolean>(pg, "!!window.__camera"))) return;   // gancho do projeto: __camera(cam) põe a câmera
   await roda(pg, "tour.ambiente(true)");
-  const em = async (cam: string) => { await roda(pg, `__camera(${cam})`); await pg.waitForTimeout(700); return roda<any>(pg, "som.leitura()"); };
+  // na primeira visita o mapa ainda está desenhando o lugar (ladrilhos da rede, GL por software no CI): lê até a vista parar de mudar
+  const em = async (cam: string) => {
+    await roda(pg, `__camera(${cam})`);
+    let ant = "", agora = "";
+    for (let i = 0; i < 20; i++) {
+      await pg.waitForTimeout(700);
+      agora = JSON.stringify(await roda<any>(pg, "som.leitura()"));
+      if (agora === ant) break;
+      ant = agora;
+    }
+    return JSON.parse(agora);
+  };
   // petróleo: Brasil inteiro, Bacia de Campos de perto, mar vazio longe da costa
   const longe = await em("{ centro: [-47.5, -15.5], zoom: 4, pitch: 0, bearing: 0 }"), perto = await em("{ centro: [-40.1, -22.45], zoom: 10, pitch: 0, bearing: 0 }");
   const vazio = await em("{ centro: [-20, -40], zoom: 10, pitch: 0, bearing: 0 }"), volta = await em("{ centro: [-40.1, -22.45], zoom: 10, pitch: 0, bearing: 0 }");
