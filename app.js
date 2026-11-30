@@ -44,7 +44,7 @@ function pontos(id, cor, r = [2.5, 7], extra = {}) {
 
 const ESTILO = {
   batimetria: () => [{ id: 'batimetria-fill', type: 'fill', paint: { 'fill-antialias': false, 'fill-color':
-    ['interpolate', ['linear'], ['coalesce', ['get', 'prof'], 0], 0, css('--mar0'), 200, C.batimetria, 3000, css('--mar1')],
+    ['interpolate', ['linear'], ['coalesce', ['get', 'prof'], 0], 0, css('--mar0'), 200, C.batimetria, 3000, css('--mar1'), 6750, css('--mar2')],
     'fill-opacity': ESCURO ? 0.85 : 0.55 } }],
   uf: () => [{ id: 'uf-fill', type: 'fill', paint: { 'fill-color': css('--terra') } },
     { id: 'uf-line', type: 'line', paint: { 'line-color': C.uf, 'line-width': linhaZ(0.5, 1.2) } }],
@@ -161,9 +161,11 @@ function primeiraAcima(lid) {
   return undefined;
 }
 
+// o mar (batimetria da ANP, de 20 a 6.750 m) é o chão do mapa, não uma camada: sempre ligado e fora do painel
+const FIXAS = new Set(['batimetria']);
 function liga(id, on = true) {
   const c = porId[id];
-  if (!c) return;
+  if (!c || (!on && FIXAS.has(id))) return;
   if (on) {
     if (!mapa.getSource(id)) {
       if (c.saida === 'pmtiles') mapa.addSource(id, { type: 'vector', url: 'pmtiles://' + url(c.arquivo), promoteId: undefined });
@@ -428,7 +430,7 @@ function painel() {
   const grupos = CAT.grupos.filter((g) => CAT.camadas.some((c) => c.grupo === g.id))
     .sort((a, b) => FIM.indexOf(a.id) - FIM.indexOf(b.id));
   nav.innerHTML = grupos.map((g) => `<details class="grupo"><summary><h2><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[g.id] || ''}</svg>${g[LINGUA] || g.pt}</h2></summary>` +
-    CAT.camadas.filter((c) => c.grupo === g.id).map((c) => {
+    CAT.camadas.filter((c) => c.grupo === g.id && !FIXAS.has(c.id)).map((c) => {
       const forma = c.tipo === 'ponto' ? 'ponto' : (c.tipo === 'linha' || c.tipo === 'fluxo') ? 'linha' : '';
       const cor = C[c.id] || css('--accent');
       return `<button class="cam" data-id="${c.id}"${c.zmin > 0 ? ` data-zmin="${c.zmin}"` : ''} aria-pressed="false" style="--c:${cor};--marca:${claro(cor) ? '#111' : '#fff'}">` +
@@ -564,7 +566,7 @@ async function inicia() {
   if (!temGL()) return avisoGL(false);
   mapa = new maplibregl.Map({
     container: 'mapa', bounds: BR, fitBoundsOptions: { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } },
-    style: { version: 8, glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf', sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': css('--mar1') } }] },
+    style: { version: 8, glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf', sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': css('--mar-fundo') } }] },
     hash: 'v', attributionControl: { compact: true, customAttribution: 'ANP · EPE · IBGE · GBIF.org' }, maxZoom: 15, minZoom: 2, maxPitch: 80, pitch: 40,
     pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0,
     cancelPendingTileRequestsWhileZooming: true,
@@ -574,7 +576,7 @@ async function inicia() {
   mapa.on('load', () => {
     realce();
     mapa.addImage('plataforma', iconePlataforma(), { pixelRatio: 2 });
-    for (const c of CAT.camadas) if (c.ligada) liga(c.id, true);
+    for (const c of CAT.camadas) if (c.ligada || FIXAS.has(c.id)) liga(c.id, true);
     modo3D(true, { semVoo: true });
     longe(); mapa.on('zoomend', longe);
     const tour = new URLSearchParams(location.search).get('tour');
