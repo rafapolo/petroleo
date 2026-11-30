@@ -86,11 +86,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: 5px 4px; border: 0; background: none; text-align: left; border-radius: 6px; min-height: 30px; }
 .cam:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .cam .sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--c); background: transparent; opacity: .45; }
+.cam.on { background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 3px 0 0 var(--c); }
+.cam.on:hover { background: color-mix(in srgb, var(--c) 22%, transparent); }
 .cam.on .sw { background: var(--c); opacity: 1; }
 .cam .sw.ponto { border-radius: 50%; }
 .cam .sw.linha { height: 4px; border-radius: 2px; border-width: 0; background: var(--c); }
 .cam .nome { color: var(--ink2); }
 .cam.on .nome { color: var(--ink); font-weight: 550; }
+.cam .perto { display: none; font-size: 10.5px; color: var(--ink3); font-weight: 400; }
+.cam.on.longe .perto { display: block; }
 .cam .n { font: 11px var(--mono); color: var(--ink3); font-variant-numeric: tabular-nums; }
 .cam.carregando .n::after { content: " ·"; animation: pisca 1s infinite; }
 @keyframes pisca { 50% { opacity: .2; } }

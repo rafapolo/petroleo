@@ -48,7 +48,7 @@ const ESTILO = {
     'fill-opacity': ESCURO ? 0.85 : 0.55 } }],
   uf: () => [{ id: 'uf-fill', type: 'fill', paint: { 'fill-color': css('--terra') } },
     { id: 'uf-line', type: 'line', paint: { 'line-color': C.uf, 'line-width': linhaZ(0.5, 1.2) } }],
-  bacias: () => [preenche('bacias', C.bacias, 0.06), contorno('bacias', C.bacias, [0.5, 1.2], [3, 2])],
+  bacias: () => [preenche('bacias', C.bacias, 0.12), contorno('bacias', C.bacias, [0.9, 2], [3, 2])],
   setores: () => [contorno('setores', C.setores, [0.3, 0.8])],
   sismica2d: () => [{ id: 'sismica2d-line', type: 'line', paint: { 'line-color': C.sismica2d, 'line-width': linhaZ(0.3, 1), 'line-opacity': 0.35 } }],
   sismica3d: () => [preenche('sismica3d', C.sismica3d, 0.1), contorno('sismica3d', C.sismica3d, [0.3, 0.8])],
@@ -422,13 +422,21 @@ function painel() {
   nav.innerHTML = grupos.map((g) => `<details class="grupo"><summary><h2><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[g.id] || ''}</svg>${g[LINGUA] || g.pt}</h2></summary>` +
     CAT.camadas.filter((c) => c.grupo === g.id).map((c) => {
       const forma = c.tipo === 'ponto' ? 'ponto' : (c.tipo === 'linha' || c.tipo === 'fluxo') ? 'linha' : '';
-      return `<button class="cam" data-id="${c.id}" aria-pressed="false" style="--c:${C[c.id] || css('--accent')}">` +
-        `<i class="sw ${forma}"></i><span class="nome">${c[LINGUA] || c.pt}</span><span class="n">${fmt(c.n)}</span></button>` + legenda(c.id);
+      return `<button class="cam" data-id="${c.id}"${c.zmin > 0 ? ` data-zmin="${c.zmin}"` : ''} aria-pressed="false" style="--c:${C[c.id] || css('--accent')}">` +
+        `<i class="sw ${forma}"></i><span class="nome">${c[LINGUA] || c.pt}` +
+        (c.zmin > 0 ? `<small class="perto">${LINGUA === 'pt' ? 'aproxime para ver' : 'zoom in to see'}</small>` : '') +
+        `</span><span class="n">${fmt(c.n)}</span></button>` + legenda(c.id);
     }).join('') + '</details>').join('');
   nav.addEventListener('click', (e) => {
     const b = e.target.closest('.cam');
     if (b) liga(b.dataset.id, !estado.ligadas.has(b.dataset.id));
   });
+}
+
+// camadas cujos tiles só começam num zoom maior: avisa "aproxime para ver" enquanto o mapa estiver longe
+function longe() {
+  const z = mapa.getZoom();
+  for (const b of document.querySelectorAll('.cam[data-zmin]')) b.classList.toggle('longe', z < +b.dataset.zmin);
 }
 
 function gaveta() {
@@ -546,6 +554,7 @@ async function inicia() {
     mapa.addImage('plataforma', iconePlataforma(), { pixelRatio: 2 });
     for (const c of CAT.camadas) if (c.ligada) liga(c.id, true);
     modo3D(true, { semVoo: true });
+    longe(); mapa.on('zoomend', longe);
     const tour = new URLSearchParams(location.search).get('tour');
     document.dispatchEvent(new CustomEvent('mapa-pronto', { detail: { tour } }));
   });
