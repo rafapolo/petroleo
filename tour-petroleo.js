@@ -8,7 +8,7 @@
   // ── roteiro: 9 cenas, escrito para 1280 × 800 ──
   const roteiro = [
     { id: 'abertura', camera: { centro: [-47.5, -15.5], zoom: 3.7, pitch: 0, bearing: 0 }, deriva: { zoom: 0.3 },
-      liga: ['bacias', 'presal', 'blocos', 'pocos', 'plataformas', 'dutos', 'refinarias'], desliga: ['campos'], tres: false,
+      liga: ['bacias', 'presal', 'blocos', 'pocos', 'plataformas', 'dutos', 'refinarias'], desliga: ['campos', 'fluxo'], tres: false,
       kicker: { pt: 'Brasil · 2026 · ANP', en: 'Brazil · 2026 · ANP' },
       frase: { pt: '{pocos} poços, {plataformas} plataformas: o petróleo do Brasil num mapa.', en: '{pocos} wells, {plataformas} platforms: Brazil’s oil on one map.' },
       som: { raiz: 0, fato: { valor: 'pocos', min: 1000, max: 50000, escala: 'log' } } },

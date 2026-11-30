@@ -136,7 +136,7 @@
    "arquivo": "tiles/blocos.2373de97.pmtiles",
    "n": 408,
    "zmin": 2,
-   "ligada": true,
+   "ligada": false,
    "bytes": 489989
   },
   {
@@ -706,7 +706,7 @@
    "arquivo": "fluxo.1cb5f0e5.geojson",
    "n": 995,
    "zmin": 0,
-   "ligada": false,
+   "ligada": true,
    "bytes": 234418,
    "janela": [
     "2024-11-01",

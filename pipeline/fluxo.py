@@ -132,7 +132,7 @@ def main():
     cat = json.loads(cat_p.read_text())
     ent = {"id": "fluxo", "grupo": "dinheiro", "pt": "Royalties e participação especial: para onde vão",
            "en": "Royalties and special participation: where they go", "tipo": "fluxo", "saida": "geojson",
-           "arquivo": arq, "n": len(rec), "zmin": 0, "ligada": False, "bytes": (dados / arq).stat().st_size,
+           "arquivo": arq, "n": len(rec), "zmin": 0, "ligada": True, "bytes": (dados / arq).stat().st_size,
            "janela": [INI, FIM], "total": round(total), "top": TOP}
     cat["camadas"] = [c for c in cat["camadas"] if c["id"] != "fluxo"] + [ent]
     if not any(g["id"] == "dinheiro" for g in cat["grupos"]):

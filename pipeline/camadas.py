@@ -123,7 +123,7 @@ CAMADAS = [
          sql=f"SELECT NOME_SETOR AS nome, BACIA AS bacia, AMBIENTE AS ambiente, geometria FROM {G}.bd_anp_setores_maritimos "
              f"UNION ALL SELECT NOME_SETOR, BACIA, AMBIENTE, geometria FROM {G}.bd_anp_setores_terra"),
     dict(id="blocos", grupo="ep", pt="Blocos sob contrato", en="Blocks under contract", tipo="poligono",
-         saida="pmtiles", zmin=2, zmax=11, ligada=True,
+         saida="pmtiles", zmin=2, zmax=11,
          sql=f"SELECT NOM_BLOCO AS nome, NOM_BACIA AS bacia, OPERADOR_C AS operador, RODADA AS rodada, "
              f"{ano('DAT_ASSINA')} AS ano, AMBIENTE AS ambiente, geometria FROM {G}.bd_anp_blocos_exploratorios_sirgas"),
     dict(id="pad", grupo="ep", pt="Planos de avaliação de descobertas", en="Discovery appraisal plans",
