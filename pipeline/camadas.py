@@ -104,12 +104,20 @@ CAMADAS = [
     dict(id="uf", grupo="base", pt="Estados", en="States", tipo="poligono", saida="pmtiles", zmin=0, zmax=10,
          ligada=True, sql="SELECT sigla_uf AS uf, geometria FROM br_geobr_mapas.uf",
          tc=["--simplification=2", "--detect-shared-borders"]),
+    # municípios: contorno (k='a') e nome na sede municipal (k='p'), num só ladrilho; desligada por padrão
+    dict(id="municipios", grupo="base", pt="Municípios", en="Municipalities", tipo="poligono", saida="pmtiles", zmin=4, zmax=10,
+         sql="WITH d AS (SELECT id_municipio, nome, capital_uf FROM br_bd_diretorios_brasil.municipio), "
+             "s AS (SELECT id_municipio, geometria FROM br_geobr_mapas.sede_municipal WHERE ano = (SELECT max(ano) FROM br_geobr_mapas.sede_municipal)) "
+             "SELECT d.nome, m.sigla_uf AS uf, 'a' AS k, NULL::INTEGER AS cap, m.geometria FROM br_geobr_mapas.municipio m JOIN d USING (id_municipio) "
+             "UNION ALL SELECT d.nome, m.sigla_uf, 'p', CASE WHEN d.capital_uf = 1 THEN 1 END, coalesce(s.geometria, ST_PointOnSurface(m.geometria)) "
+             "FROM br_geobr_mapas.municipio m JOIN d USING (id_municipio) LEFT JOIN s USING (id_municipio)",
+         tc=["--simplification=4", "--detect-shared-borders", "-r1"]),
     # ── exploração e produção ──
     dict(id="bacias", grupo="ep", pt="Bacias sedimentares", en="Sedimentary basins", tipo="poligono",
          saida="pmtiles", zmin=0, zmax=10, ligada=True,
          sql=f"SELECT NOME_BACIA AS nome, SITUACAO AS situacao, round(AREA_KM2) AS km2, geometria FROM {G}.bd_anp_bacias_sedimentares_sirgas"),
     dict(id="presal", grupo="ep", pt="Polígono do pré-sal", en="Pre-salt polygon", tipo="poligono",
-         saida="geojson", zmin=0, ligada=True,
+         saida="geojson", zmin=0,
          sql=f"SELECT 'Polígono do pré-sal' AS nome, geometria FROM {G}.bd_anp_poligono_presal_plsirgas"),
     dict(id="setores", grupo="ep", pt="Setores", en="Sectors", tipo="poligono", saida="pmtiles", zmin=3, zmax=10,
          sql=f"SELECT NOME_SETOR AS nome, BACIA AS bacia, AMBIENTE AS ambiente, geometria FROM {G}.bd_anp_setores_maritimos "
@@ -174,15 +182,15 @@ FROM {G}.bd_anp_pocos_sirgas w LEFT JOIN p ON p.poco = w.POCO""",
     dict(id="refinarias", grupo="refino", pt="Refinarias", en="Refineries", tipo="ponto", saida="geojson", zmin=0,
          ligada=True, sql=f"SELECT NOME AS nome, SIGLA AS sigla, EMPRESA AS empresa, MUNICIPIO AS municipio, UF AS uf, try_cast(CAPAC_BPD AS DOUBLE) AS bpd, geometria FROM {G}.geoanp_refinarias"),
     dict(id="upgn", grupo="refino", pt="Unidades de processamento de gás", en="Gas processing units", tipo="ponto",
-         saida="geojson", zmin=0, sql=f"SELECT NOME AS nome, TITULARIDA AS empresa, MUNICIPIO AS municipio, ESTADO AS uf, TIPO AS tipo, geometria FROM {G}.geoanp_unidade_de_processamento_de_gas_natural"),
+         saida="geojson", ligada=True, zmin=0, sql=f"SELECT NOME AS nome, TITULARIDA AS empresa, MUNICIPIO AS municipio, ESTADO AS uf, TIPO AS tipo, geometria FROM {G}.geoanp_unidade_de_processamento_de_gas_natural"),
     dict(id="ppgn", grupo="refino", pt="Polos de processamento de gás", en="Gas processing hubs", tipo="ponto",
-         saida="geojson", zmin=0, sql=f"SELECT POLO AS nome, EMPRESA AS empresa, MUNICIPIO AS municipio, UF AS uf, geometria FROM {G}.bd_anp_ppgn"),
+         saida="geojson", ligada=True, zmin=0, sql=f"SELECT POLO AS nome, EMPRESA AS empresa, MUNICIPIO AS municipio, UF AS uf, geometria FROM {G}.bd_anp_ppgn"),
     dict(id="petroquimicas", grupo="refino", pt="Centrais petroquímicas", en="Petrochemical plants", tipo="ponto",
-         saida="geojson", zmin=0, sql=f"SELECT EMPRESA AS nome, MUNICIPIO AS municipio, UF AS uf, geometria FROM {G}.geoanp_centrais_petroquimicas"),
+         saida="geojson", ligada=True, zmin=0, sql=f"SELECT EMPRESA AS nome, MUNICIPIO AS municipio, UF AS uf, geometria FROM {G}.geoanp_centrais_petroquimicas"),
     dict(id="formuladores", grupo="refino", pt="Formuladores de combustíveis", en="Fuel blenders", tipo="ponto",
-         saida="geojson", zmin=0, sql=f"SELECT EMPRESA AS nome, MUNICIPIO AS municipio, UF AS uf, geometria FROM {G}.geoanp_formuladores_de_combustiveis"),
+         saida="geojson", ligada=True, zmin=0, sql=f"SELECT EMPRESA AS nome, MUNICIPIO AS municipio, UF AS uf, geometria FROM {G}.geoanp_formuladores_de_combustiveis"),
     dict(id="solventes", grupo="refino", pt="Produtores de solventes", en="Solvent producers", tipo="ponto",
-         saida="geojson", zmin=0, sql=f"SELECT EMPRESA AS nome, MUNICIPIO AS municipio, UF AS uf, geometria FROM {G}.bd_anp_produtores_de_solventes"),
+         saida="geojson", ligada=True, zmin=0, sql=f"SELECT EMPRESA AS nome, MUNICIPIO AS municipio, UF AS uf, geometria FROM {G}.bd_anp_produtores_de_solventes"),
     # ── biocombustíveis ──
     dict(id="etanol", grupo="bio", pt="Usinas de etanol", en="Ethanol plants", tipo="ponto", saida="geojson", zmin=0,
          sql=f"SELECT NOME_USINA AS nome, EMPRESA AS empresa, MUNICIPIO AS municipio, UF AS uf, MAT_PRIMA AS materia, try_cast(CPH_M3_DIA AS DOUBLE) AS m3_dia, geometria FROM {G}.geoanp_usinas_de_etanol"),

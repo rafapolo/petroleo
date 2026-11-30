@@ -21,14 +21,14 @@ const C = {
   dutos: css('--gas'), terminais_liq: '#26c6da', terminais_gnl: '#00e5ff',
   refinarias: '#ff5a36', upgn: '#ffd166', ppgn: '#ffbe0b', petroquimicas: '#c77dff', formuladores: '#adb5bd', solventes: '#8d99ae',
   etanol: '#d4e157', biodiesel: '#2ecc71', biometano: '#0fa3a3', aves: '#e8eef5', postos: ESCURO ? '#e9e4d4' : '#5a5348',
-  fluxo: css('--fluxo'), batimetria: ESCURO ? '#1b3550' : '#9db6c6', uf: css('--uf'),
+  fluxo: css('--fluxo'), fluxo2: ESCURO ? '#8a6410' : '#6b4e00', municipios: ESCURO ? '#3a424c' : '#a9aeaa', batimetria: ESCURO ? '#1b3550' : '#9db6c6', uf: css('--uf'),
 };
 
 // ordem de baixo para cima; cada camada da ANP vira uma ou mais camadas do MapLibre com prefixo `<id>`
-const ORDEM = ['batimetria', 'uf-fill', 'bacias', 'setores', 'sismica3d', 'naosismico', 'sismica2d', 'oferta', 'devolvidos',
+const ORDEM = ['batimetria', 'uf-fill', 'municipios-line', 'bacias', 'setores', 'sismica3d', 'naosismico', 'sismica2d', 'oferta', 'devolvidos',
   'leiloes', 'blocos', 'pad', 'campos_devolvidos', 'campos', 'judicializados', 'presal', 'uf-line', 'dutos', 'fluxo-arco',
   'postos', 'pocos', 'etanol', 'biodiesel', 'biometano', 'formuladores', 'solventes', 'petroquimicas', 'upgn', 'ppgn',
-  'terminais_liq', 'terminais_gnl', 'refinarias', 'plataformas', 'fluxo-ponto'];
+  'terminais_liq', 'terminais_gnl', 'refinarias', 'plataformas', 'fluxo-ponto', 'municipios-nome'];
 
 const linhaZ = (a, b) => ['interpolate', ['linear'], ['zoom'], 3, a, 10, b];
 function contorno(id, cor, w = [0.6, 1.6], tracejado) {
@@ -87,7 +87,7 @@ const ESTILO = {
   postos: () => [pontos('postos', ['match', ['get', 'bandeira'], 'VIBRA ENERGIA S.A', '#1fa34a', 'IPIRANGA PRODUTOS DE PETRÓLEO S.A', '#f5c400',
     'RAIZEN S.A.', '#e2231a', 'BANDEIRA BRANCA', C.postos, '#4a90e2'], [0.8, 4], { 'circle-stroke-width': 0, 'circle-opacity': 0.75 })],
   fluxo: () => [{ id: 'fluxo-arco', type: 'line', filter: ['==', ['get', 'k'], 'arco'], layout: { 'line-cap': 'round' }, paint: {
-    'line-color': ['interpolate', ['linear'], ['get', 'rank'], 1, C.fluxo, 30, ESCURO ? '#ff8a5c' : '#e0603a'], 'line-opacity': 0.9, 'line-dasharray': [0, 4, 3],
+    'line-color': ['interpolate', ['linear'], ['get', 'rank'], 1, C.fluxo, 30, C.fluxo2], 'line-opacity': 0.95, 'line-dasharray': [0, 4, 3],
     'line-width': ['interpolate', ['linear'], ['zoom'], 3, ['interpolate', ['linear'], ['sqrt', ['get', 'total']], 0, 0.5, 47000, 7],
       9, ['interpolate', ['linear'], ['sqrt', ['get', 'total']], 0, 1, 47000, 16]] } },
   { id: 'fluxo-ponto', type: 'circle', filter: ['!=', ['get', 'k'], 'arco'], paint: {
@@ -97,6 +97,14 @@ const ESTILO = {
       ['interpolate', ['linear'], ['sqrt', ['get', 'total']], 0, 1, 47000, 14]],
     'circle-opacity': ['case', ['==', ['get', 'k'], 'origem'], 1, 0.75] } }],
 };
+// municípios: contorno fino (k='a') e o nome na sede (k='p'); capitais a partir do zoom 5, os demais do 8
+ESTILO.municipios = () => [{ id: 'municipios-line', type: 'line', filter: ['==', ['get', 'k'], 'a'], paint: {
+  'line-color': C.municipios, 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.2, 10, 0.9], 'line-opacity': 0.8 } },
+{ id: 'municipios-nome', type: 'symbol', filter: ['all', ['==', ['get', 'k'], 'p'], ['any', ['has', 'cap'], ['>=', ['zoom'], 8]]], layout: {
+  'text-field': ['get', 'nome'], 'text-font': ['Noto Sans Regular'], 'symbol-sort-key': ['case', ['has', 'cap'], 0, 1],
+  'text-size': ['interpolate', ['linear'], ['zoom'], 5, ['case', ['has', 'cap'], 11, 9], 10, ['case', ['has', 'cap'], 14, 12]],
+  'text-padding': 4, 'text-max-width': 8 }, paint: {
+  'text-color': css('--ink2'), 'text-halo-color': css('--terra'), 'text-halo-width': 1.4 } }];
 const ESPECIE = { 'pinguim-de-magalhães': '#f4f7fb', 'pardela-sombria': '#7fb3ff', 'albatroz-de-nariz-amarelo': '#ffd166',
   'pardela-preta': '#b08cff', 'albatroz-de-sobrancelha': '#ff9f68', 'trinta-réis-boreal': '#64e3c1', 'pardela-de-barrete': '#5aa9e6',
   'pardela-de-bico-amarelo': '#f6c945', 'petrel-gigante': '#c9a37e', 'albatroz-errante': '#ff6b9a' };
@@ -342,7 +350,7 @@ const LEG = () => ({
   postos: [['#1fa34a', 'Vibra'], ['#f5c400', 'Ipiranga'], ['#e2231a', 'Raízen'], [C.postos, LINGUA === 'pt' ? 'bandeira branca' : 'unbranded'], ['#4a90e2', LINGUA === 'pt' ? 'outras' : 'other']],
   dutos: [[css('--gas'), LINGUA === 'pt' ? 'gás' : 'gas', 'l'], [ESCURO ? '#c9a227' : '#7a5a00', LINGUA === 'pt' ? 'petróleo e derivados' : 'oil and products', 'l']],
   campos: [[`linear-gradient(90deg, ${ESCURO ? '#5a3a10' : '#f1c27d'}, #d98a00, ${ESCURO ? '#fff1b8' : '#7a3500'})`, LINGUA === 'pt' ? 'produção 2023, de pouco a muito' : '2023 output, low to high', 'g']],
-  fluxo: [[`linear-gradient(90deg, ${C.fluxo}, ${ESCURO ? '#ff8a5c' : '#e0603a'})`, LINGUA === 'pt' ? 'largura = R$ recebido · 30 maiores' : 'width = R$ received · top 30', 'g']],
+  fluxo: [[`repeating-linear-gradient(90deg, ${C.fluxo} 0 6px, transparent 6px 9px)`, LINGUA === 'pt' ? 'largura = R$ recebido · 30 maiores' : 'width = R$ received · top 30', 'g']],
   aves: Object.entries(ESPECIE).map(([n, c]) => [c, n]),
   plataformas: [[C.plataformas, LINGUA === 'pt' ? 'tamanho = capacidade de petróleo' : 'size = oil capacity']],
 });
@@ -357,7 +365,7 @@ function painel() {
   const FIM = ['leiloes', 'base'];
   const grupos = CAT.grupos.filter((g) => CAT.camadas.some((c) => c.grupo === g.id))
     .sort((a, b) => FIM.indexOf(a.id) - FIM.indexOf(b.id));
-  nav.innerHTML = grupos.map((g) => `<details class="grupo" ${FIM.includes(g.id) ? '' : 'open'}><summary><h2><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[g.id] || ''}</svg>${g[LINGUA] || g.pt}</h2></summary>` +
+  nav.innerHTML = grupos.map((g) => `<details class="grupo"><summary><h2><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[g.id] || ''}</svg>${g[LINGUA] || g.pt}</h2></summary>` +
     CAT.camadas.filter((c) => c.grupo === g.id).map((c) => {
       const forma = c.tipo === 'ponto' ? 'ponto' : (c.tipo === 'linha' || c.tipo === 'fluxo') ? 'linha' : '';
       return `<button class="cam" data-id="${c.id}" aria-pressed="false" style="--c:${C[c.id] || css('--accent')}">` +
@@ -471,21 +479,21 @@ async function inicia() {
     .map(([v, r]) => `<div><b>${v}</b><span>${r}</span></div>`).join('');
   mapa = new maplibregl.Map({
     container: 'mapa', bounds: BR, fitBoundsOptions: { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } },
-    style: { version: 8, sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': css('--mar1') } }] },
-    hash: 'v', attributionControl: { compact: true, customAttribution: 'ANP · IBGE · GBIF.org' }, maxZoom: 15, minZoom: 2, maxPitch: 75,
-    pixelRatio: Math.min(devicePixelRatio || 1, 2), dragRotate: false, pitchWithRotate: false, fadeDuration: 0,
+    style: { version: 8, glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf', sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': css('--mar1') } }] },
+    hash: 'v', attributionControl: { compact: true, customAttribution: 'ANP · IBGE · GBIF.org' }, maxZoom: 15, minZoom: 2, maxPitch: 80, pitch: 40,
+    pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0,
     cancelPendingTileRequestsWhileZooming: true,
   });
-  mapa.touchZoomRotate.disableRotation();
   window.mapa = mapa;
   mapa.on('load', () => {
     realce();
     mapa.addImage('plataforma', iconePlataforma(), { pixelRatio: 2 });
     for (const c of CAT.camadas) if (c.ligada) liga(c.id, true);
+    modo3D(true, { semVoo: true });
     const tour = new URLSearchParams(location.search).get('tour');
     document.dispatchEvent(new CustomEvent('mapa-pronto', { detail: { tour } }));
   });
-  const interativas = () => mapa.getStyle().layers.map((l) => l.id).filter((id) => !/^(fundo|batimetria|uf-|bacias-fill|setores|sismica2d|presal-fill|realce|plataformas-halo)/.test(id) && mapa.getLayoutProperty(id, 'visibility') !== 'none');
+  const interativas = () => mapa.getStyle().layers.map((l) => l.id).filter((id) => !/^(fundo|batimetria|uf-|municipios|bacias-fill|setores|sismica2d|presal-fill|realce|plataformas-halo)/.test(id) && mapa.getLayoutProperty(id, 'visibility') !== 'none');
   mapa.on('click', (e) => {
     const r = TOQUE ? 12 : 5;
     const fs = mapa.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: interativas() });
@@ -507,9 +515,8 @@ async function inicia() {
     mapa.getCanvas().addEventListener('mouseleave', () => marca('hover', null));
   }
   document.querySelector('#ficha .fecha').addEventListener('click', () => { document.getElementById('ficha').hidden = true; marca('sel', null); });
-  document.getElementById('btn-3d').addEventListener('click', () => modo3D(!estado.tres));
   mapa.on('moveend', () => { if (estado.tres) postos3D(); });
-  document.getElementById('btn-casa').addEventListener('click', () => mapa.fitBounds(BR, { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } }));
+  document.getElementById('btn-casa').addEventListener('click', () => mapa.fitBounds(BR, { pitch: 40, bearing: 0,  padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } }));
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || document.body.classList.contains('em-tour')) return;
     document.getElementById('ficha').hidden = true; marca('sel', null);
@@ -547,19 +554,15 @@ const URL3 = new URL('pipeline/vendor/three-0.170.0.module.min.js', location.hre
 const URL_TRES = new URL('tres.js', location.href).href;
 let tres = null;
 async function modo3D(on, { semVoo = false } = {}) {
-  const b = document.getElementById('btn-3d');
-  b.setAttribute('aria-pressed', on);
   if (on) {
-    mapa.dragRotate.enable(); mapa.touchZoomRotate.enableRotation(); mapa.touchPitch.enable();
     if (!estado.ligadas.has('plataformas')) liga('plataformas');
     if (!tres) {
-      b.classList.add('carregando');
       try {
         const { criaCamada3D } = await import(URL_TRES);
         const geo = await (await fetch(url(porId.plataformas.arquivo))).json();
         tres = await criaCamada3D({ maplibregl, mapa, plataformas: geo, url3: URL3,
           cores: { chama: '#ff5a14', riser: ESCURO ? '#7fb3d9' : '#33536b', agua: ESCURO ? '#0d3050' : '#5f93b5', brilho: '#ffffff' } });
-      } finally { b.classList.remove('carregando'); }
+      } catch (e) { console.warn('3D', e); return; }
     }
     if (!mapa.getLayer('plataformas-3d')) mapa.addLayer(tres.camada);
     topo();
@@ -578,7 +581,6 @@ async function modo3D(on, { semVoo = false } = {}) {
     if (estado.ligadas.has('plataformas') && mapa.getLayer('plataformas-halo')) mapa.setLayoutProperty('plataformas-halo', 'visibility', 'visible');
     for (const [l, op] of [['campos-fill', 0.75], ['blocos-fill', 0.22], ['leiloes-fill', 0.35]]) if (mapa.getLayer(l)) mapa.setPaintProperty(l, 'fill-opacity', op);
     if (!semVoo) mapa.easeTo({ pitch: 0, bearing: 0, duration: 900 });
-    mapa.dragRotate.disable(); mapa.touchZoomRotate.disableRotation();
   }
   estado.tres = on;
 }

@@ -2,7 +2,7 @@
 const I18N = {
   pt: {
     sub: 'o petróleo e o gás do Brasil, camada por camada',
-    ver3d: 'Ver em 3D', casa: 'Voltar ao Brasil',
+    casa: 'Voltar ao Brasil',
     aves_em: 'registros de aves em', f_especie: 'espécie', f_mes: 'mês', f_n: 'indivíduos', f_conjunto: 'conjunto de dados',
     tour_bt: '▶ Tour', tour_rot: 'Tour de 2 minutos', sobre_bt: 'Sobre', som_bt: 'Som do mapa (M)', lingua: 'Idioma',
     notas: `<h3>Sobre este mapa</h3>
@@ -38,7 +38,7 @@ const I18N = {
   },
   en: {
     sub: 'Brazil’s oil and gas, layer by layer',
-    ver3d: 'View in 3D', casa: 'Back to Brazil',
+    casa: 'Back to Brazil',
     aves_em: 'bird records in', f_especie: 'species', f_mes: 'month', f_n: 'individuals', f_conjunto: 'dataset',
     tour_bt: '▶ Tour', tour_rot: '2-minute tour', sobre_bt: 'About', som_bt: 'Map sound (M)', lingua: 'Language',
     notas: `<h3>About this map</h3>

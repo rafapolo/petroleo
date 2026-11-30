@@ -145,7 +145,7 @@
       // durante o filme o centro da câmera desconta a legenda e as faixas (no celular, mais)
       m.setPadding(on ? { top: 0, bottom: 0, left: 0, right: 0 } : { top: 0, bottom: Math.round(innerHeight * (innerWidth < 720 ? 0.26 : 0.14)), left: 0, right: 0 });
       for (const h of ['scrollZoom', 'boxZoom', 'dragPan', 'keyboard', 'doubleClickZoom', 'touchZoomRotate']) on ? m[h].enable() : m[h].disable();
-      if (on && window.__estado().tres) m.dragRotate.enable(); else m.dragRotate.disable();
+      on ? m.dragRotate.enable() : m.dragRotate.disable();
     },
   };
 

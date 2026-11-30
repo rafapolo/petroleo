@@ -1,4 +1,5 @@
 {
+ "fatos": "fatos.1c389011.json",
  "grupos": [
   {
    "id": "ep",
@@ -74,6 +75,19 @@
    "bytes": 1280494
   },
   {
+   "id": "municipios",
+   "grupo": "base",
+   "pt": "Municípios",
+   "en": "Municipalities",
+   "tipo": "poligono",
+   "saida": "pmtiles",
+   "arquivo": "tiles/municipios.7ef57315.pmtiles",
+   "n": 11140,
+   "zmin": 4,
+   "ligada": false,
+   "bytes": 14249268
+  },
+  {
    "id": "bacias",
    "grupo": "ep",
    "pt": "Bacias sedimentares",
@@ -96,7 +110,7 @@
    "arquivo": "presal.065fa13b.geojson",
    "n": 1,
    "zmin": 0,
-   "ligada": true,
+   "ligada": false,
    "bytes": 462
   },
   {
@@ -404,7 +418,7 @@
    "arquivo": "upgn.36693793.geojson",
    "n": 36,
    "zmin": 0,
-   "ligada": false,
+   "ligada": true,
    "bytes": 7150
   },
   {
@@ -417,7 +431,7 @@
    "arquivo": "ppgn.69961703.geojson",
    "n": 14,
    "zmin": 0,
-   "ligada": false,
+   "ligada": true,
    "bytes": 2965
   },
   {
@@ -430,7 +444,7 @@
    "arquivo": "petroquimicas.070ed2d9.geojson",
    "n": 4,
    "zmin": 0,
-   "ligada": false,
+   "ligada": true,
    "bytes": 700
   },
   {
@@ -443,7 +457,7 @@
    "arquivo": "formuladores.04397369.geojson",
    "n": 2,
    "zmin": 0,
-   "ligada": false,
+   "ligada": true,
    "bytes": 450
   },
   {
@@ -456,7 +470,7 @@
    "arquivo": "solventes.734a717b.geojson",
    "n": 3,
    "zmin": 0,
-   "ligada": false,
+   "ligada": true,
    "bytes": 624
   },
   {
@@ -701,6 +715,5 @@
    "total": 23451501327,
    "top": 30
   }
- ],
- "fatos": "fatos.1c389011.json"
+ ]
 }

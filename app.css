@@ -2,7 +2,7 @@
   --fundo: #dfe5e8; --terra: #f4f2ec; --uf: #c3c7c4; --ink: #15181b; --ink2: #4b5258; --ink3: #7c848a;
   --rule: #d2d6d4; --vidro: rgba(248, 247, 243, .93); --sombra: 0 6px 26px rgba(20, 24, 28, .14);
   --mar0: #d6dfe4; --mar1: #8fa8b8; --accent: #c77700; --oleo: #b85c00; --gas: #e2573a;
-  --presal: #9a6b00; --concessao: #2f78c4; --partilha: #d0433a; --cessao: #8e44ad; --fluxo: #c8211b;
+  --presal: #9a6b00; --concessao: #2f78c4; --partilha: #d0433a; --cessao: #8e44ad; --fluxo: #9c7200;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: light;
@@ -12,7 +12,7 @@
     --fundo: #05080c; --terra: #11151a; --uf: #2a3039; --ink: #eef0f2; --ink2: #aab1b8; --ink3: #6f7780;
     --rule: #252b33; --vidro: rgba(12, 15, 19, .9); --sombra: 0 6px 26px rgba(0, 0, 0, .55);
     --mar0: #0f2236; --mar1: #050b13; --accent: #ffb000; --oleo: #ffb000; --gas: #ff7a45;
-    --presal: #ffd23f; --concessao: #4ea3ff; --partilha: #ff5c4d; --cessao: #c77dff; --fluxo: #ff3b2f;
+    --presal: #ffd23f; --concessao: #4ea3ff; --partilha: #ff5c4d; --cessao: #c77dff; --fluxo: #c9961c;
     color-scheme: dark;
   }
 }
@@ -20,7 +20,7 @@
   --fundo: #05080c; --terra: #11151a; --uf: #2a3039; --ink: #eef0f2; --ink2: #aab1b8; --ink3: #6f7780;
   --rule: #252b33; --vidro: rgba(12, 15, 19, .9); --sombra: 0 6px 26px rgba(0, 0, 0, .55);
   --mar0: #0f2236; --mar1: #050b13; --accent: #ffb000; --oleo: #ffb000; --gas: #ff7a45;
-  --presal: #ffd23f; --concessao: #4ea3ff; --partilha: #ff5c4d; --cessao: #c77dff; --fluxo: #ff3b2f;
+  --presal: #ffd23f; --concessao: #4ea3ff; --partilha: #ff5c4d; --cessao: #c77dff; --fluxo: #c9961c;
   color-scheme: dark;
 }
 
@@ -127,7 +127,7 @@ body.em-tour #linha { display: none !important; }
 #ficha dt { color: var(--ink3); }
 #ficha dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 #ficha .mais { margin-top: 10px; font-size: 12px; color: var(--ink3); }
-#ficha .barra { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #ff8a3d, var(--fluxo)); margin: 2px 0 6px; }
+#ficha .barra { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #e3c060, var(--fluxo)); margin: 2px 0 6px; }
 
 /* ── canto de cima: tour, sobre, som, idioma (como no electra) ── */
 #canto { --ctl: 30px; position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 8;
@@ -158,10 +158,6 @@ body.em-tour #canto, body.em-tour #notas { display: none !important; }
 #ctls { position: fixed; z-index: 5; right: max(16px, env(safe-area-inset-right)); bottom: max(28px, calc(env(safe-area-inset-bottom) + 20px));
   display: flex; flex-direction: column; gap: 8px; }
 body.em-tour #ctls { display: none !important; }
-#btn-3d { border: 1px solid var(--rule); background: var(--vidro); color: var(--ink2); padding: 0 12px; font: 700 11px/1 var(--mono); }
-#btn-3d:hover, #btn-3d:focus-visible { color: var(--ink); border-color: var(--accent); outline: none; }
-#btn-3d[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--fundo); }
-#btn-3d.carregando { opacity: .6; cursor: progress; }
 .ctl { width: 40px; height: 40px; border: 0; font-size: 18px; display: grid; place-items: center; }
 .maplibregl-ctrl-attrib { font-size: 10px; background: transparent !important; }
 .maplibregl-ctrl-attrib a { color: var(--ink3) !important; }
