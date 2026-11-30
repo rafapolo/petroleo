@@ -122,7 +122,7 @@ CAMADAS = [
          tipo="poligono", saida="pmtiles", zmin=3, zmax=11,
          sql=f"SELECT NOME_PAD AS nome, NOM_BACIA AS bacia, {ano('DAT_INICIO')} AS ano, geometria FROM {G}.geoanp_pad"),
     dict(id="campos", grupo="ep", pt="Campos de produção", en="Production fields", tipo="poligono",
-         saida="pmtiles", zmin=0, zmax=12, ligada=True,
+         saida="pmtiles", zmin=0, zmax=12,
          sql=f"""WITH p AS ({PROD_CAMPO})
 SELECT c.NOM_CAMPO AS nome, c.NOM_BACIA AS bacia, c.OPERADOR_C AS operador, c.ETAPA AS etapa,
        c.FLUIDO_PRI AS fluido, c.AMBIENTE AS ambiente, {ano('c.DAT_DESCOB')} AS descoberta,

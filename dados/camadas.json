@@ -148,7 +148,7 @@
    "arquivo": "tiles/campos.052b6339.pmtiles",
    "n": 427,
    "zmin": 0,
-   "ligada": true,
+   "ligada": false,
    "bytes": 760419
   },
   {
