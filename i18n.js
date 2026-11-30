@@ -3,6 +3,8 @@ const I18N = {
   pt: {
     sub: 'o petróleo e o gás do Brasil, camada por camada',
     casa: 'Voltar ao Brasil',
+    sem_gl: 'Este navegador não abriu o WebGL, que o mapa usa para desenhar. Tente outro navegador ou ative a aceleração de hardware.',
+    gl_perdido: 'O WebGL parou, em geral por falta de memória no aparelho. Recarregue para voltar ao mapa.', recarregar: 'Recarregar',
     aves_em: 'registros de aves em', f_especie: 'espécie', f_mes: 'mês', f_n: 'indivíduos', f_conjunto: 'conjunto de dados',
     tour_bt: '▶ Tour', tour_rot: 'Tour de 2 minutos', sobre_bt: 'Sobre', som_bt: 'Som do mapa (M)', lingua: 'Idioma',
     notas: `<h3>Sobre este mapa</h3>
@@ -43,6 +45,8 @@ const I18N = {
   en: {
     sub: 'Brazil’s oil and gas, layer by layer',
     casa: 'Back to Brazil',
+    sem_gl: 'This browser could not start WebGL, which the map needs to draw. Try another browser or turn on hardware acceleration.',
+    gl_perdido: 'WebGL stopped, usually because the device ran out of memory. Reload to get the map back.', recarregar: 'Reload',
     aves_em: 'bird records in', f_especie: 'species', f_mes: 'month', f_n: 'individuals', f_conjunto: 'dataset',
     tour_bt: '▶ Tour', tour_rot: '2-minute tour', sobre_bt: 'About', som_bt: 'Map sound (M)', lingua: 'Language',
     notas: `<h3>About this map</h3>

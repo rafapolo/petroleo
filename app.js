@@ -539,6 +539,17 @@ function canto() {
   });
 }
 
+// sem WebGL, ou com o contexto perdido (memória do aparelho), o mapa vira um aviso em vez de uma tela vazia
+const temGL = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
+function avisoGL(perdido) {
+  if (document.getElementById('semgl')) return;
+  const el = Object.assign(document.createElement('div'), { id: 'semgl', className: 'vidro' });
+  el.setAttribute('role', 'alert');
+  el.append(Object.assign(document.createElement('p'), { textContent: t(perdido ? 'gl_perdido' : 'sem_gl') }));
+  if (perdido) el.append(Object.assign(document.createElement('button'), { type: 'button', textContent: t('recarregar'), onclick: () => location.reload() }));
+  document.body.append(el);
+}
+
 async function inicia() {
   textos(); gaveta(); canto();
   CAT = window.__CAT || await (await fetch('dados/camadas.json')).json();
@@ -550,6 +561,7 @@ async function inicia() {
   document.getElementById('kpis').innerHTML = [[n('pocos'), LINGUA === 'pt' ? 'poços' : 'wells'], [n('plataformas'), LINGUA === 'pt' ? 'plataformas' : 'platforms'],
     [porId.fluxo ? 'R$ ' + fmt(porId.fluxo.total / 1e9, 1) + (LINGUA === 'pt' ? ' bi' : ' bn') : '—', LINGUA === 'pt' ? 'royalties e PE, 12 meses' : 'royalties + SP, 12 months']]
     .map(([v, r]) => `<div><b>${v}</b><span>${r}</span></div>`).join('');
+  if (!temGL()) return avisoGL(false);
   mapa = new maplibregl.Map({
     container: 'mapa', bounds: BR, fitBoundsOptions: { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } },
     style: { version: 8, glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf', sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': css('--mar1') } }] },
@@ -558,6 +570,7 @@ async function inicia() {
     cancelPendingTileRequestsWhileZooming: true,
   });
   window.mapa = mapa;
+  mapa.on('webglcontextlost', () => avisoGL(true));
   mapa.on('load', () => {
     realce();
     mapa.addImage('plataforma', iconePlataforma(), { pixelRatio: 2 });

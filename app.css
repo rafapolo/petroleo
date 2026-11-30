@@ -210,3 +210,10 @@ body.em-tour #ctls { display: none !important; }
 /* filme puro: durante o tour só o mapa e a moldura */
 body.em-tour #lado, body.em-tour #ficha, body.em-tour #canto, body.em-tour #ctls, body.em-tour #linha, body.em-tour #notas,
 body.em-tour .maplibregl-ctrl-bottom-right { display: none !important; }
+
+/* aviso de WebGL ausente ou perdido: por cima de tudo, até do tour */
+#semgl { position: fixed; z-index: 1000; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100vw - 32px));
+  padding: 18px 20px; color: var(--ink); text-align: center; }
+#semgl p { margin: 0 0 12px; line-height: 1.45; }
+#semgl p:last-child { margin: 0; }
+#semgl button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--ink); color: var(--fundo); font: inherit; font-weight: 600; cursor: pointer; }
