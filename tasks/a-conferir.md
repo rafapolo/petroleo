@@ -31,14 +31,40 @@ O que ficou sem ouvido humano, sem segunda via ou sem teste em aparelho de verda
 ## Testar em aparelho de verdade
 
 - [ ] 3D num celular real (só testado com WebGL por software): desempenho na órbita de Búzios, gesto de inclinar
-  e girar com dois dedos, botão 3D no canto.
+  e girar com dois dedos (o 3D agora abre sempre, sem botão, e a câmera gira livre).
 - [ ] Modelinhos em terra (refinarias, terminais, usinas, postos) em vários zooms: nada encosta em nada?
 - [ ] Postos em 3D numa cidade densa (São Paulo, zoom 13–15): limite de 3 mil postos à vista.
-- [ ] Tema claro (só o escuro foi olhado em captura).
+- [ ] Tema claro: só o mapa inicial e o painel foram vistos (2026-11-30); falta o tour e as camadas novas.
 - [ ] Tour no celular em tempo real (a passada em tempo real foi só em 1280 × 800); olhar a cena nova do PIB a 390 × 844.
 - [ ] Inglês (`?lang=en`): ninguém revisou o texto.
+
+## Quebrado
+
+- [ ] **Teste do som instável**: "o mesmo lugar soa igual" falha em ~1 de 3 rodadas da suíte desde as camadas novas
+  (2026-11-30). Antes passava 5 de 5. Já corrigido: a nota de cada plataforma vinha da posição na lista (agora vem do
+  nome). Sobra outra causa; esperar os ladrilhos (`areTilesLoaded`) não resolveu. Ver se o som muda de verdade para quem
+  usa ou só no teste: comparar `som.leitura()` em duas visitas e achar qual classe muda (a contagem por camada é igual).
+- [ ] Mancha dourada dos royalties no litoral do Rio com o Brasil inteiro na tela: os círculos se juntam e escondem o
+  tracejado. Diminuir os círculos nos zooms baixos.
+
+## Camadas novas (2026-11-30)
+
+- [ ] Incidentes: a posição é a que a empresa informou; conferir uma amostra (pontos em terra longe de campo, no Rio).
+  A categoria é regra de palavra no tipo informado (`pipeline/camadas.py`, `INCIDENTES`); olhar os 1.893 "outros".
+- [ ] Termelétricas: potência veio em kW e virou MW (÷1000), conferir 2–3 usinas conhecidas (GNA, Porto de Sergipe).
+- [ ] Ficha em inglês das camadas novas: tipos de incidente, combustível e dono ficam em português (vêm assim da fonte).
+- [ ] Redes de distribuição de gás com detalhe desigual (CE, PE e RS muito mais densos): dito nas notas, não corrigido.
+- [ ] Tour: nenhuma cena usa as camadas novas nem os campos de 2026; o número "{presal}% do petróleo de 2023" segue de 2023.
 
 ## Dados
 
 - [x] Royalties: a janela andou para dez/2025–nov/2026 e os meses com ~780 municípios saíram dela (`tasks/atualizar-dados.md`).
 - [ ] Produção por poço só até dez/2023 (a ANP parou de publicar o arquivo): rever se voltar.
+- [ ] O `refaz` depende de dois raspadores que ficam fora de qualquer git, na pasta local do rodado:
+  `scripts/scrap/anp_royalties_beneficiario.py` e `anp_producao_campo.py`. Clone novo sem eles: `bun run dados` quebra.
+  Decidir com o rodado se entram no espelho (a sessão rodado-bf levou ao usuário).
+- [ ] Produção por campo: as planilhas de jun e jul/2025 vêm com vírgula decimal e o raspador pula. Não pesa hoje
+  (janela out/2025–set/2026); pesa se a janela voltar ou se quiser série longa.
+- [ ] Gás por campo: a planilha só traz a base dos royalties (41–47% do produzido). Achar outra fonte se a ficha for
+  mostrar gás de novo (a coluna `gas_dia` saiu dos campos).
+- [ ] Pré-sal na ficha dos campos ainda vem da produção por poço de 2023.
