@@ -414,6 +414,14 @@ function legenda(id) {
   return `<div class="leg">${l.map(([c, txt, k]) => `<span><i class="${k || ''}" style="--c:${c}"></i>${txt}</span>`).join('')}</div>`;
 }
 
+// a cor é clara? (para o ✓ da caixinha sair escuro sobre amarelo e branco, claro sobre azul e marrom)
+function claro(cor) {
+  const cv = claro.cv || (claro.cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }));
+  cv.fillStyle = '#000'; cv.fillStyle = cor; cv.fillRect(0, 0, 1, 1);
+  const [r, g, b] = cv.getImageData(0, 0, 1, 1).data;
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150;
+}
+
 function painel() {
   const nav = document.getElementById('camadas');
   const FIM = ['leiloes', 'base'];
@@ -422,7 +430,8 @@ function painel() {
   nav.innerHTML = grupos.map((g) => `<details class="grupo"><summary><h2><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[g.id] || ''}</svg>${g[LINGUA] || g.pt}</h2></summary>` +
     CAT.camadas.filter((c) => c.grupo === g.id).map((c) => {
       const forma = c.tipo === 'ponto' ? 'ponto' : (c.tipo === 'linha' || c.tipo === 'fluxo') ? 'linha' : '';
-      return `<button class="cam" data-id="${c.id}"${c.zmin > 0 ? ` data-zmin="${c.zmin}"` : ''} aria-pressed="false" style="--c:${C[c.id] || css('--accent')}">` +
+      const cor = C[c.id] || css('--accent');
+      return `<button class="cam" data-id="${c.id}"${c.zmin > 0 ? ` data-zmin="${c.zmin}"` : ''} aria-pressed="false" style="--c:${cor};--marca:${claro(cor) ? '#111' : '#fff'}">` +
         `<i class="sw ${forma}"></i><span class="nome">${c[LINGUA] || c.pt}` +
         (c.zmin > 0 ? `<small class="perto">${LINGUA === 'pt' ? 'aproxime para ver' : 'zoom in to see'}</small>` : '') +
         `</span><span class="n">${fmt(c.n)}</span></button>` + legenda(c.id);

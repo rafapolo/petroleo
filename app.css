@@ -76,23 +76,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .grupo > summary h2 { margin: 0; padding: 5px 0; font: 600 11px/1 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--ink3);
   display: flex; align-items: center; gap: 6px; }
 .grupo h2 svg { width: 15px; height: 15px; flex: none; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.leg { display: none; flex-wrap: wrap; gap: 3px 10px; padding: 0 4px 6px 30px; font-size: 11.5px; color: var(--ink2); }
+.leg { display: none; flex-wrap: wrap; gap: 2px 10px; padding: 0 6px 6px 32px; font-size: 11px; color: var(--ink3); }
 .cam.on + .leg { display: flex; }
 .leg span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .leg i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); display: inline-block; }
 .leg i.l { width: 14px; height: 3px; border-radius: 2px; }
 .leg i.g { width: 44px; height: 7px; border-radius: 3px; background: var(--c); }
-.cam { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; width: 100%;
-  padding: 5px 4px; border: 0; background: none; text-align: left; border-radius: 6px; min-height: 30px; }
-.cam:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
-.cam .sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--c); background: transparent; opacity: .45; }
-.cam.on { background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 3px 0 0 var(--c); }
-.cam.on:hover { background: color-mix(in srgb, var(--c) 22%, transparent); }
-.cam.on .sw { background: var(--c); opacity: 1; }
-.cam .sw.ponto { border-radius: 50%; }
-.cam .sw.linha { height: 4px; border-radius: 2px; border-width: 0; background: var(--c); }
+.cam { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 10px; width: 100%;
+  padding: 5px 6px; border: 0; background: none; text-align: left; border-radius: 6px; min-height: 30px; line-height: 1.25; }
+@media (hover: hover) { .cam:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
+/* caixinha de seleção na cor da camada: vazia = desligada, cheia com ✓ = ligada (a forma do traço fica no mapa) */
+.cam .sw { position: relative; width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid color-mix(in srgb, var(--c) 70%, var(--ink3)); background: transparent; }
+.cam.on .sw { background: var(--c); border-color: var(--c); }
+.cam.on .sw::after { content: ""; position: absolute; left: 4.5px; top: 1px; width: 4px; height: 8px;
+  border: solid var(--marca, #fff); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .cam .nome { color: var(--ink2); }
-.cam.on .nome { color: var(--ink); font-weight: 550; }
+.cam.on .nome { color: var(--ink); }
 .cam .perto { display: none; font-size: 10.5px; color: var(--ink3); font-weight: 400; }
 .cam.on.longe .perto { display: block; }
 .cam .n { font: 11px var(--mono); color: var(--ink3); font-variant-numeric: tabular-nums; }
