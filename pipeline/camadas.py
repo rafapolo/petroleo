@@ -148,7 +148,7 @@ FROM {G}.bd_anp_pocos_sirgas w LEFT JOIN p ON p.poco = w.POCO""",
              f"try_cast(QTD_PROCESSAMENTO_GAS AS DOUBLE) AS gas_dia, {ano('DAT_INICIO_VIGENCIA')} AS ano, "
              f"DESC_ATENDIMENTOS AS campos, geometria FROM {G}.geoanp_unidade_de_producao"),
     # ── leilões ──
-    dict(id="leiloes", grupo="leiloes", pt="Blocos arrematados, 1998–hoje", en="Awarded blocks, 1998–today",
+    dict(id="leiloes", grupo="leiloes", pt="Blocos concedidos e arrematados, 1998–hoje", en="Granted and awarded blocks, 1998–today",
          tipo="poligono", saida="pmtiles", zmin=0, zmax=11, sql=_leiloes(), tc=["--no-tiny-polygon-reduction"]),
     dict(id="oferta", grupo="leiloes", pt="Áreas em oferta e em estudo", en="Areas on offer or under study",
          tipo="poligono", saida="pmtiles", zmin=0, zmax=11,

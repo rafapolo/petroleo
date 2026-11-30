@@ -18,6 +18,10 @@ r AS (SELECT *, row_number() OVER (ORDER BY b DESC) n FROM p WHERE b > 0)
 SELECT
   (SELECT count(*) FROM br_anp_geo.bd_anp_pocos_sirgas WHERE SITUACAO = 'PRODUZINDO') AS prod,
   (SELECT count(*) FROM br_anp_geo.bd_anp_pocos_sirgas WHERE SITUACAO = 'ABANDONADO PERMANENTEMENTE') AS aband,
+  (SELECT count(*) FROM br_anp_geo.bd_anp_pocos_sirgas WHERE BACIA = 'Campos' AND SITUACAO = 'PRODUZINDO') AS prod_campos,
+  (SELECT count(*) FROM br_anp_geo.bd_anp_pocos_sirgas WHERE BACIA = 'Campos' AND SITUACAO = 'ABANDONADO PERMANENTEMENTE') AS aband_campos,
+  (SELECT min(try_cast(QTD_PROCESSAMENTO_PETROLEO AS DOUBLE)) FROM br_anp_geo.geoanp_unidade_de_producao
+     WHERE NOM_INSTALACAO IN ('FPSO Almirante Tamandaré', 'PETROBRAS 80', 'PETROBRAS 82', 'PETROBRAS 83')) AS cap_buzios,
   (SELECT 100 * sum(b) FILTER (WHERE ps) / sum(b) FROM p) AS presal,
   (SELECT 100 * sum(b) FILTER (WHERE n <= 100) / sum(b) FROM r) AS top100,
   (SELECT count(*) FROM r) AS produziram,
@@ -38,6 +42,12 @@ def main():
     mar = next(d for d in dest if d["nome"] == "Maricá")
     f["marica"] = 100 * mar["total"] / tot
     f["marica_bi"] = mar["total"] / 1e9
+    # leilões: a Rodada Zero (1998) foi concessão com dispensa de licitação, não leilão
+    rods = [json.loads(l.strip().lstrip("\x1e"))["properties"] for l in open(RAIZ / "pipeline" / "_tmp" / "leiloes.geojsonseq") if l.strip()]
+    leil = [r for r in rods if r["rod"] != "R0"]
+    f["blocos_leilao"] = len(leil)
+    f["anos_leilao"] = max(r["ano"] for r in leil) - min(r["ano"] for r in leil) + 1
+    f["rodada_zero"] = len(rods) - len(leil)
     txt = json.dumps(f, ensure_ascii=False, separators=(",", ":"))
     dados = RAIZ / "dados"
     for v in dados.glob("fatos.*.json"):

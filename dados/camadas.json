@@ -193,8 +193,8 @@
   {
    "id": "leiloes",
    "grupo": "leiloes",
-   "pt": "Blocos arrematados, 1998–hoje",
-   "en": "Awarded blocks, 1998–today",
+   "pt": "Blocos concedidos e arrematados, 1998–hoje",
+   "en": "Granted and awarded blocks, 1998–today",
    "tipo": "poligono",
    "saida": "pmtiles",
    "arquivo": "tiles/leiloes.a897b612.pmtiles",
@@ -702,5 +702,5 @@
    "top": 30
   }
  ],
- "fatos": "fatos.9a9679b1.json"
+ "fatos": "fatos.1e479b81.json"
 }

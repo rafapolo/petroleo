@@ -6,7 +6,7 @@ Webdoc de 80 s (medido em tempo real, 1280 × 800), em `?tour=1` ou `/tour/`. Mo
 ## Regras
 
 - Teto de 120 s, conferido em código; o roteiro é recusado se tiver algarismo digitado à mão
-  (exceções em `literais`: "2 km", "225 mil", "100 poços", "Quatro").
+  (única exceção em `literais`: "100 poços", corte editorial do ranking).
 - Durante o filme, tudo travado: só Esc (sai), espaço (pausa) e M (som). Painel, canto e linha do tempo somem.
 - Esc devolve camadas, ano, mês, 3D e câmera; visto até o fim, a câmera fica onde o filme terminou.
 - Zoom de tela pequena: o roteiro é para 1280 × 800 e desconta `log2(min(w/1280, h/800))`; no celular a
@@ -19,11 +19,11 @@ Webdoc de 80 s (medido em tempo real, 1280 × 800), em `?tour=1` ou `/tour/`. Mo
 | # | cena | câmera | frase (pt) |
 |---|---|---|---|
 | 1 | abertura | Brasil, z3,7 → 4,0 | {pocos} poços, {plataformas} plataformas: o petróleo do Brasil num mapa. |
-| 2 | abandonados | Bacia Potiguar, z9,3, inclinado 45°, gira 18° | Há mais poços abandonados de vez ({aband}) do que produzindo ({prod}). |
-| 3 | pré-sal | Bacia de Santos, z7,7, 55°, liga o 3D | {presal|1}% do petróleo de 2023 saiu do pré-sal, sob 2 km de água. |
-| 4 | Búzios | órbita de 360° em volta dos 4 FPSOs, z11,7, 68°, 18 s | Quatro FPSOs de 225 mil barris por dia, lado a lado, sobre {lamina} m de água. |
+| 2 | abandonados | Bacia de Campos, z8,9, inclinado 45°, gira 18° | Na Bacia de Campos, {aband_campos} poços estão abandonados de vez; {prod_campos} produzem. |
+| 3 | pré-sal | Bacia de Santos, z7,7, 55°, liga o 3D | {presal|1}% do petróleo de 2023 saiu do pré-sal, no mar de Santos e Campos. |
+| 4 | Búzios | órbita de 360° em volta dos 4 FPSOs, z11,7, 68°, 18 s | Quatro FPSOs de {cap_buzios} barris por dia no cadastro, lado a lado, sobre {lamina} m de água. |
 | 5 | concentração | pré-sal, z7, anéis nos 100 poços de 2023 | 100 poços deram {top100|1}% do petróleo do ano, entre {produziram} que produziram. |
-| 6 | leilões | Brasil, z4,4, `ano` 1998 → 2026 | {blocos} blocos arrematados em {anos} anos de leilões; 2005 foi o ano com mais. |
+| 6 | leilões | Brasil, z4,4, `ano` 1998 → 2026 | {blocos} blocos arrematados em {anos} anos de leilões; 2005 foi o ano com mais. (sem a Rodada Zero, que não foi leilão) |
 | 7 | Maricá | fluxo dos royalties, z7,1 → 7,7 | Maricá recebeu {marica|1}% do que foi pago a municípios: R$ {marica_bi|1} bi. |
 | 8 | aves | costa Sul, z5,5, `mes` = julho | Em julho, os registros de pinguim-de-magalhães são {razao}× os de março. |
 | 9 | fecho | Brasil, postos | Do poço ao posto: {postos} postos, {branca|1}% sem bandeira. |
@@ -55,5 +55,9 @@ Mar fundo e máquina, ré menor pentatônica, 72 bpm, sala de 4,2 s.
 
 - **Fato de cada cena:** toca o seu número. A cena dos leilões toca a série de blocos por ano; a das aves, os 12 meses do pinguim.
 
-Medido: sem erro no console em 9 cenas, nas duas telas. **De ouvido ninguém conferiu**: só o ouvido diz se a
-música é boa.
+## Testes
+
+`TOUR_URL=http://localhost:8790/ bun test tests/tour.test.ts`: 10 de 10 (convite sem áudio antes do clique, visto até
+o fim em pt e en, trava e Esc, pico do som entre 0,005 e 1, pausa e mudo, música mudando com o zoom, movimento
+reduzido, legenda no celular, roteiro inválido sem derrubar o site). Passada em tempo real: 80 s, sem erro no console.
+**De ouvido ninguém conferiu**: só o ouvido diz se a música é boa.

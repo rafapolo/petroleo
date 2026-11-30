@@ -14,7 +14,7 @@ beforeAll(async () => {
     } });
     base = `http://localhost:${servidor.port}/demo.html`;
   }
-  nav = await chromium.launch();
+  nav = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 });
 afterAll(async () => { try { await nav?.close(); } finally { servidor?.stop(true); } });
 
@@ -32,8 +32,8 @@ async function com(query: string, f: (pg: Page, erros: string[]) => Promise<void
   } finally { await c.close(); }
 }
 const roda = <T>(pg: Page, s: string) => pg.evaluate(s) as Promise<T>;
-const estado = (pg: Page) => roda<string>(pg, "window.__estado()");
-const estadoSemCamera = async (pg: Page) => { const e = JSON.parse(await estado(pg)); delete e.cam; return e; };
+const estado = (pg: Page) => roda<string>(pg, "JSON.stringify(window.__estado())");
+const estadoSemCamera = async (pg: Page) => { const e = JSON.parse(await estado(pg)); delete e.camera; return e; };
 
 test("convite: nenhum áudio antes do clique, o parâmetro sai do endereço, no máximo 120 s", () => com("?tour=1", async (pg) => {
   expect(await pg.locator("#tour-convite").isVisible()).toBe(true);
@@ -107,8 +107,9 @@ test("a música sai do que está à vista e o zoom abre as camadas; o mesmo luga
   if (!(await roda<boolean>(pg, "!!window.__camera"))) return;   // gancho do projeto: __camera(cam) põe a câmera
   await roda(pg, "tour.ambiente(true)");
   const em = async (cam: string) => { await roda(pg, `__camera(${cam})`); await pg.waitForTimeout(700); return roda<any>(pg, "som.leitura()"); };
-  const longe = await em("{ c: [0, 0], esc: 1, rumo: 0 }"), perto = await em("{ c: [200, 80], esc: 4, rumo: 0 }");
-  const vazio = await em("{ c: [90000, 0], esc: 4, rumo: 0 }"), volta = await em("{ c: [200, 80], esc: 4, rumo: 0 }");
+  // petróleo: Brasil inteiro, Bacia de Campos de perto, mar vazio longe da costa
+  const longe = await em("{ centro: [-47.5, -15.5], zoom: 4, pitch: 0, bearing: 0 }"), perto = await em("{ centro: [-40.1, -22.45], zoom: 10, pitch: 0, bearing: 0 }");
+  const vazio = await em("{ centro: [-20, -40], zoom: 10, pitch: 0, bearing: 0 }"), volta = await em("{ centro: [-40.1, -22.45], zoom: 10, pitch: 0, bearing: 0 }");
   expect(Object.keys(longe.mix).length).toBeGreaterThan(0);
   expect(perto.m).not.toEqual(longe.m);
   expect(perto.cam01.melodia).toBeGreaterThan(longe.cam01.melodia);

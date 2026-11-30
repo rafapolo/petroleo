@@ -11,7 +11,7 @@ const I18N = {
 <ul><li><b>Poços</b>: o cadastro da ANP (31.348). O tamanho é o petróleo produzido de jul/2005 a dez/2023, a série por poço que a ANP publica.</li>
 <li><b>Campos</b>: a cor é a produção média de 2023.</li>
 <li><b>Plataformas</b>: só as 183 unidades em operação; as desativadas não estão na fonte.</li>
-<li><b>Leilões</b>: todas as rodadas, da Rodada Zero (1998) à Oferta Permanente, numa camada com ano e regime.</li>
+<li><b>Leilões</b>: todas as rodadas, numa camada com ano e regime. A Rodada Zero (1998) não foi leilão: foram as áreas que a Petrobras já tinha, concedidas com dispensa de licitação.</li>
 <li><b>Royalties</b>: royalties e participação especial pagos aos municípios de nov/2024 a out/2025. A ANP não publica de qual campo sai cada pagamento: o arco parte do centro da produção confrontante ao estado.</li></ul>
 <h4>Fontes</h4>
 <p>ANP: geoserviços (camadas), produção de petróleo e gás por poço, royalties e participação especial. IBGE: limites estaduais e sedes municipais. Aves: ocorrências do <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a>, com a licença de cada conjunto de dados (CC0 ou CC BY), de museus, monitoramentos de praia e observadores.</p>
@@ -47,7 +47,7 @@ const I18N = {
 <ul><li><b>Wells</b>: ANP’s registry (31,348). Size is the oil produced from Jul 2005 to Dec 2023, the per-well series ANP publishes.</li>
 <li><b>Fields</b>: colour is 2023 average production.</li>
 <li><b>Platforms</b>: only the 183 units in operation; decommissioned ones are not in the source.</li>
-<li><b>Licensing rounds</b>: every round, from Round Zero (1998) to the Permanent Offer, in one layer with year and regime.</li>
+<li><b>Licensing rounds</b>: every round, in one layer with year and regime. Round Zero (1998) was not an auction: it granted Petrobras the areas it already held, without bidding.</li>
 <li><b>Royalties</b>: royalties and special participation paid to municipalities from Nov 2024 to Oct 2025. ANP does not publish which field each payment comes from: each arc starts at the centre of the production off the state’s coast.</li></ul>
 <h4>Sources</h4>
 <p>ANP: geoservices (layers), oil and gas production per well, royalties and special participation. IBGE: state boundaries and municipal seats. Birds: occurrences from <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a>, under each dataset’s licence (CC0 or CC BY), from museums, beach monitoring and observers.</p>
