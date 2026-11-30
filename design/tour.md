@@ -1,6 +1,6 @@
 # Tour
 
-Webdoc de 80 s (medido em tempo real, 1280 × 800), em `?tour=1` ou `/tour/`. Motor da skill webdoc
+Webdoc de ~92 s (medido em tempo real, 1280 × 800), em `?tour=1` ou `/tour/`. Motor da skill webdoc
 (`tour.js`, `som.js`, `tour.css`, copiados); o que é deste site está em `tour-petroleo.js`.
 
 ## Regras
@@ -21,6 +21,7 @@ Webdoc de 80 s (medido em tempo real, 1280 × 800), em `?tour=1` ou `/tour/`. Mo
 | 1 | abertura | Brasil, z3,7 → 4,0 | {pocos} poços, {plataformas} plataformas: o petróleo do Brasil num mapa. |
 | 2 | abandonados | Bacia de Campos, z8,9, inclinado 45°, gira 18° | Na Bacia de Campos, {aband_campos} poços estão abandonados de vez; {prod_campos} produzem. |
 | 3 | pré-sal | Bacia de Santos, z7,7, 55°, liga o 3D | {presal|1}% do petróleo de 2023 saiu do pré-sal, no mar de Santos e Campos. |
+| 3b | PIB | Sudeste, z5,9, 40°, gira −12° | Em 2025 o Brasil tirou {producao|2} milhões de barris por dia; a indústria extrativa (petróleo, gás e minério) foi {extrativa|1}% do PIB. Som: a produção de 2000 a 2025 vira melodia. |
 | 4 | Búzios | órbita de 360° em volta dos 4 FPSOs, z11,7, 68°, 18 s | Quatro FPSOs de {cap_buzios} barris por dia no cadastro, lado a lado, sobre {lamina} m de água. |
 | 5 | concentração | pré-sal, z7, anéis nos 100 poços de 2023 | 100 poços deram {top100|1}% do petróleo do ano, entre {produziram} que produziram. |
 | 6 | leilões | Brasil, z4,4, `ano` 1998 → 2026 | {blocos} blocos arrematados em {anos} anos de leilões; 2005 foi o ano com mais. (sem a Rodada Zero, que não foi leilão) |

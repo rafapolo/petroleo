@@ -566,6 +566,7 @@ async function modo3D(on, { semVoo = false } = {}) {
     for (const id of TERRA3D) if (estado.ligadas.has(id)) terra3D(id, true);
     // de longe o modelo teria poucos pixels (o teto evita colisão): o ícone segue por cima e some entre z10 e z12
     if (mapa.getLayer('plataformas-pt')) mapa.setPaintProperty('plataformas-pt', 'icon-opacity', ['interpolate', ['linear'], ['zoom'], 10, 1, 12, 0]);
+    mapa.on('zoomend', () => { if (estado.tres) mapa.triggerRepaint(); });
     if (mapa.getLayer('plataformas-halo')) mapa.setLayoutProperty('plataformas-halo', 'visibility', 'none');
     // no 3D o mar aparece: preenchimentos ficam leves
     for (const [l, op] of [['campos-fill', 0.22], ['blocos-fill', 0.08], ['leiloes-fill', 0.12]]) if (mapa.getLayer(l)) mapa.setPaintProperty(l, 'fill-opacity', op);

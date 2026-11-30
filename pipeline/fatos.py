@@ -28,6 +28,11 @@ SELECT
   (SELECT avg(try_cast(MED_DISTANCIA_LAMINA AS DOUBLE)) FROM br_anp_geo.geoanp_unidade_de_producao
      WHERE NOM_INSTALACAO IN ('FPSO Almirante Tamandaré', 'PETROBRAS 80', 'PETROBRAS 82', 'PETROBRAS 83')) AS lamina,
   (SELECT 100 * count(*) FILTER (WHERE PRC_DISTRIBUIDORA = 'BANDEIRA BRANCA') / count(*) FROM br_anp_geo.bd_anp_postos_combustiveis) AS branca,
+  (SELECT sum(producao_m3) * 6.2898 / 365 / 1e6 FROM br_anp_producao.producao_petroleo_estado WHERE ano = 2025) AS producao,
+  (SELECT 100 * sum(valor) FILTER (WHERE id_setor = 90692) / sum(valor) FILTER (WHERE id_setor = 90707)
+     FROM br_ibge_pib.contas_nacionais WHERE id_tabela = 1846 AND ano = 2025) AS extrativa,
+  (SELECT list(v ORDER BY ano) FROM (SELECT ano, sum(producao_m3) * 6.2898 / (CASE WHEN ano % 4 = 0 THEN 366 ELSE 365 END) / 1e6 v
+     FROM br_anp_producao.producao_petroleo_estado WHERE ano BETWEEN 2000 AND 2025 GROUP BY ano)) AS producao_serie,
   (SELECT list([round(ST_X(w.geometria), 5), round(ST_Y(w.geometria), 5)] ORDER BY r.n) FROM r JOIN br_anp_geo.bd_anp_pocos_sirgas w ON w.POCO = r.poco WHERE r.n <= 100) AS top100_pts;
 """
 

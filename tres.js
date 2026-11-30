@@ -326,6 +326,8 @@ export async function criaCamada3D({ maplibregl, mapa, plataformas, cores, url3 
       renderer.autoClear = false;
     },
     render(gl, matriz) {
+      // de longe o 3D não desenha (ficam os ícones 2D, que somem entre z10 e z12) e não pede quadro novo
+      if (mapa.getZoom() < 8) return;
       // metros por pixel no centro: a plataforma nunca fica menor que ALVO_PX na tela
       const z = mapa.getZoom(), mpp = 40075016 * Math.cos(mapa.getCenter().lat * Math.PI / 180) / (512 * 2 ** z);
       const esc = Math.max(1, (ALVO_PX * mpp) / 80);
