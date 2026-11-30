@@ -14,7 +14,7 @@ Aqui está o que **foi feito**, linha a linha. Onde não houve busca, está escr
 | 6 | quatro FPSOs de **225.000** bbl/dia no cadastro, lado a lado em Búzios (Almirante Tamandaré, P-80, P-82, P-83), sobre 2.003 m de água em média | — | cadastro (capacidade, lâmina, posição) | posições a menos de 25 km entre si | capacidade de 225 mil bbl/dia confirmada para Almirante Tamandaré, P-80 e P-82 (Petrobras, OGJ, World Oil); P-80 e P-82 **ainda vão entrar em produção** (World Oil, ago/2026): a frase diz "no cadastro" | **entra** (cena de órbita) |
 | 7 | a unidade mais funda: P-81, sobre 2.510 m | 2–2,5 km | `MED_DISTANCIA_LAMINA` | não feita | busca não feita | fora do filme |
 | 8 | **1.512 blocos** arrematados em 28 anos de leilões (1999–2026); 2005 foi o ano com mais (251, 7ª Rodada). Mais 115 blocos da Rodada Zero (1998) | ~1.500 | camada `leiloes` (uma tabela por rodada) | série por ano (`series.py`) soma o mesmo total | **Rodada Zero não foi leilão**: contrato-modelo da ANP, "com prévia dispensa de licitação" à Petrobras; 6º ciclo da OPC com 49 blocos em 7/10/2026 (imprensa), igual à camada | **entra**, sem a Rodada Zero na conta |
-| 9 | Maricá recebeu **15,9%** do pago a municípios em royalties e participação especial em 12 meses (R$ 3,7 de 23,45 bi) | primeiro lugar | `fluxo.py` (nov/2024–out/2025) | tabela mensal por ano: R$ 2,26 bi até out/2024 com o nome `marica` e R$ 0,47 bi em nov–dez/2024 como `marica-rj`; a fonte trocou o formato do nome (gotcha no rodado) | imprensa: Maricá lidera royalties e PE em 2025 e 2026; R$ 4,2 bi em rendas petrolíferas em 2025 | **entra** |
+| 9 | Maricá recebeu **16,3%** do pago a municípios em royalties e participação especial em 12 meses (R$ 4,98 de 30,50 bi) | primeiro lugar | `fluxo.py` (pagos de dez/2025 a nov/2026) | tabela mensal por ano: R$ 2,26 bi até out/2024 com o nome `marica` e R$ 0,47 bi em nov–dez/2024 como `marica-rj`; a fonte trocou o formato do nome (gotcha no rodado) | imprensa: Maricá lidera royalties e PE em 2025 e 2026; R$ 4,2 bi em rendas petrolíferas em 2025 | **entra** |
 | 10 | os 30 maiores municípios levam 73% | concentrado | `fluxo.py` | soma direta dos 995 | busca não feita | só na camada, não no filme |
 | 11 | registros de pinguim-de-magalhães: 1.957 em julho, 58 em março (34×) | pico no inverno | `aves` (GBIF), por mês | série por espécie e mês (`series.py`) | PMP-BS: encalhes concentrados em jul–ago, temporada de jun a out | **entra**; é registro, não população |
 | 12 | **45,1%** dos 39.106 postos são bandeira branca | 40–45% | `bd_anp_postos_combustiveis` | contagem no arquivo que virou ladrilho: 17.639 de 39.106 = 45,11% | a ANP publica 21.667 postos de bandeira branca em 31/12/2024 (apresentação de fev/2025), com outro total; a tabela 3.18 do anuário tem a parte por bandeira, não aberta | **entra** |
@@ -26,7 +26,8 @@ Aqui está o que **foi feito**, linha a linha. Onde não houve busca, está escr
 ## Ressalvas
 
 - Produção por poço só vai até dez/2023 (a ANP não publica mais o arquivo).
-- Royalties: de nov/2024 a abr/2025 a fonte traz ~780 municípios por mês, contra ~980 nos outros meses (gotcha no rodado).
+- Royalties: desde 2026-11-30 vêm das planilhas mensais, por mês de pagamento (iguais ao CSV em 10.478 pares de 2025).
+  De jan a jun/2025 as duas fontes trazem ~780 municípios por mês, contra ~970 depois; fora da janela atual.
 - 4º ciclo da Oferta Permanente de Partilha (7 blocos): marcado para o mesmo período do 6º da Concessão (out/2026);
   data exata da sessão não confirmada.
 - Aves: registro não é contagem (avistamento, encalhe, exemplar de museu); nenhuma rota é desenhada.

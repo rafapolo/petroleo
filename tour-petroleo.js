@@ -40,7 +40,7 @@
       som: { raiz: -3, fato: { serie: 'porano', ms: 9000 } } },
     { id: 'marica', camera: { centro: [-42.7, -23.3], zoom: 7.1, pitch: 30, bearing: -10 }, deriva: { zoom: 0.55, centro: [0.25, 0.15] },
       liga: ['fluxo'], desliga: ['leiloes'],
-      kicker: { pt: 'Maricá · nov/2024–out/2025 · ANP', en: 'Maricá · Nov 2024–Oct 2025 · ANP' },
+      kicker: { pt: 'Maricá · ANP', en: 'Maricá · ANP' }  /* a janela entra em inicia(), do catálogo */,
       frase: { pt: 'Maricá recebeu {marica|1}% do que foi pago a municípios: R$ {marica_bi|1} bi.', en: 'Maricá got {marica|1}% of what was paid to municipalities: R$ {marica_bi|1} bn.' },
       som: { raiz: 0, fato: { valor: 'marica', min: 0, max: 30 } } },
     { id: 'aves', camera: { centro: [-48.6, -28.6], zoom: 5.5, pitch: 25, bearing: 0, mes: 7 }, deriva: { zoom: 0.2 },
@@ -183,6 +183,7 @@
   async function inicia() {
     // o motor confere o roteiro na criação: os números têm de estar aqui antes (fatos.json, ~5 KB)
     try { FATOS = await (await fetch('dados/' + P.cat().fatos)).json(); } catch (e) { console.error(e); return; }
+    roteiro.find((c) => c.id === 'marica').kicker = { pt: `Maricá · ${P.janela('pt')} · ANP`, en: `Maricá · ${P.janela('en')} · ANP` };
     const som = (window.som = criaSom({ chave: 'petroleo-som', tema }));
     const tour = (window.tour = criaTour({ roteiro, adaptador, som, idiomas: LINGUA === 'en' ? ['en', 'pt'] : ['pt', 'en'] }));
     window.__roteiro = roteiro;

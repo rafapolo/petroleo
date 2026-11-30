@@ -1,5 +1,5 @@
 {
- "fatos": "fatos.1c389011.json",
+ "fatos": "fatos.631496a9.json",
  "grupos": [
   {
    "id": "ep",
@@ -159,11 +159,11 @@
    "en": "Production fields",
    "tipo": "poligono",
    "saida": "pmtiles",
-   "arquivo": "tiles/campos.052b6339.pmtiles",
+   "arquivo": "tiles/campos.677c8422.pmtiles",
    "n": 427,
    "zmin": 0,
    "ligada": false,
-   "bytes": 760419
+   "bytes": 759470
   },
   {
    "id": "campos_devolvidos",
@@ -185,11 +185,11 @@
    "en": "Wells",
    "tipo": "ponto",
    "saida": "pmtiles",
-   "arquivo": "tiles/pocos.28a81dfa.pmtiles",
+   "arquivo": "tiles/pocos.e5a06c56.pmtiles",
    "n": 31348,
    "zmin": 0,
    "ligada": true,
-   "bytes": 10265855
+   "bytes": 10094928
   },
   {
    "id": "plataformas",
@@ -703,16 +703,16 @@
    "en": "Royalties and special participation: where they go",
    "tipo": "fluxo",
    "saida": "geojson",
-   "arquivo": "fluxo.1cb5f0e5.geojson",
-   "n": 995,
+   "arquivo": "fluxo.82d34a33.geojson",
+   "n": 998,
    "zmin": 0,
    "ligada": true,
-   "bytes": 234418,
+   "bytes": 235140,
    "janela": [
-    "2024-11-01",
-    "2025-10-31"
+    "2025-12-01",
+    "2026-11-30"
    ],
-   "total": 23451501327,
+   "total": 30496390546,
    "top": 30
   }
  ]

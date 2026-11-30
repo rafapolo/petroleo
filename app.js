@@ -311,6 +311,12 @@ function valor(k, v) {
   if (NUMERO.has(k) && typeof v === 'number') return fmt(v);
   return String(v);
 }
+// janela dos royalties, escrita a partir do catálogo: 'nov/2024 a out/2025' ou 'Nov 2024 to Oct 2025'
+function janela(l = LINGUA) {
+  const f = (d) => { const m = new Date(d + 'T12:00:00').toLocaleString(l === 'pt' ? 'pt-BR' : 'en-US', { month: 'short' }).replace('.', '');
+    return l === 'pt' ? `${m}/${d.slice(0, 4)}` : `${m} ${d.slice(0, 4)}`; };
+  return porId.fluxo ? porId.fluxo.janela.map(f).join(l === 'pt' ? ' a ' : ' to ') : '';
+}
 function abreFicha(f) {
   const id = f.source, c = porId[id], p = f.properties;
   const titulo = p.nome || p.projeto || p.rotulo || c[LINGUA] || c.pt;
@@ -319,7 +325,7 @@ function abreFicha(f) {
   if (id === 'fluxo' && p.k === 'origem') {
     corpo = `<div class="kicker">${c[LINGUA] || c.pt}</div><h3>${p.uf} · ${p.amb}</h3><p class="mais">${t('fluxo_nota')}</p>`;
   } else {
-    if (id === 'fluxo') corpo = `<div class="kicker">${c[LINGUA] || c.pt} · ${t('janela')}</div><h3>${esc(p.nome)} · ${p.uf}</h3>` +
+    if (id === 'fluxo') corpo = `<div class="kicker">${c[LINGUA] || c.pt} · ${janela()}</div><h3>${esc(p.nome)} · ${p.uf}</h3>` +
       `<div class="barra" style="width:${Math.max(2, 100 * Math.sqrt(p.total / porId.fluxo.total) * 3)}%"></div>`;
     corpo += '<dl>' + chaves.map((k) => [k, valor(k, p[k])]).filter(([, v]) => v != null)
       .map(([k, v]) => `<dt>${t('f_' + k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
@@ -473,6 +479,8 @@ async function inicia() {
   CAT = window.__CAT || await (await fetch('dados/camadas.json')).json();
   for (const c of CAT.camadas) porId[c.id] = c;
   painel();
+  for (const el of document.querySelectorAll('[data-janela]')) el.textContent = janela();
+  for (const el of document.querySelectorAll('[data-n]')) el.textContent = fmt(porId[el.dataset.n]?.n);
   const n = (id) => porId[id] ? fmt(porId[id].n) : '—';
   document.getElementById('kpis').innerHTML = [[n('pocos'), LINGUA === 'pt' ? 'poços' : 'wells'], [n('plataformas'), LINGUA === 'pt' ? 'plataformas' : 'platforms'],
     [porId.fluxo ? 'R$ ' + fmt(porId.fluxo.total / 1e9, 1) + (LINGUA === 'pt' ? ' bi' : ' bn') : '—', LINGUA === 'pt' ? 'royalties e PE, 12 meses' : 'royalties + SP, 12 months']]
@@ -587,5 +595,5 @@ async function modo3D(on, { semVoo = false } = {}) {
   }
 }
 
-window.petroleo = { liga, poeAno, poeMes, modo3D, cat: () => CAT, porId: () => porId, C, abreFicha };
+window.petroleo = { liga, poeAno, poeMes, modo3D, cat: () => CAT, porId: () => porId, C, abreFicha, janela };
 inicia();

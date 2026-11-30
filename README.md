@@ -13,7 +13,7 @@ royalties até os municípios.
 | ![Plataformas em 3D na Bacia de Campos](docs/img/plataformas-3d.jpg) | ![Blocos arrematados até 2013, com a linha do tempo](docs/img/leiloes.jpg) |
 | **3D**: cada unidade com o modelo do seu tipo (jaqueta, FPSO, semissubmersível, TLWP, navio-sonda, FSO…); os risers descem pela lâmina d'água real e a chama cresce com a capacidade de processar petróleo. | **Leilões**: da Rodada Zero (1998, concessão sem licitação à Petrobras) ao 6º ciclo da Oferta Permanente (2026), numa camada com ano e regime; o histograma embaixo é o controle do tempo. |
 | ![Royalties e participação especial indo do mar aos municípios](docs/img/royalties.jpg) | ![No celular](docs/img/celular.jpg) |
-| **Royalties**: R$ 23,5 bi pagos a 995 municípios em 12 meses; os 30 maiores levam 73%. | **Celular**: painel vira gaveta, toque abre a ficha, o mapa vem primeiro. |
+| **Royalties**: R$ 30,5 bi pagos a 998 municípios em 12 meses; os 30 maiores levam 73%. | **Celular**: painel vira gaveta, toque abre a ficha, o mapa vem primeiro. |
 
 ## O que tem
 
@@ -26,7 +26,7 @@ royalties até os municípios.
 - **Biocombustíveis e varejo**: usinas de etanol, biodiesel e biometano; postos e revendas por bandeira.
 - **Vida marinha**: registros de 10 aves migratórias (pinguim-de-magalhães, pardelas, albatrozes, petréis, trinta-réis),
   mês a mês. São presença registrada (avistamento, encalhe, coleção), não rota nem contagem de população.
-- **Royalties**: royalties e participação especial por município, de nov/2024 a out/2025. A ANP não publica de qual campo
+- **Royalties**: royalties e participação especial por município, pagos de dez/2025 a nov/2026. A ANP não publica de qual campo
   sai cada pagamento; o arco parte do centro da produção confrontante ao estado.
 
 Todas as camadas dos geoserviços da ANP entraram, **sem as duplicatas** que a fonte publica com vários nomes (uma
@@ -65,7 +65,7 @@ tabela por grupo idêntico, um servidor por tema). Ficaram de fora a sísmica e 
 bun install
 bun run dev      # http://localhost:8790 (servidor com Range, que o PMTiles exige)
 bun run build && bun run dist
-bun run dados    # refaz as camadas a partir do lake (precisa de acesso a ele)
+bun run dados    # refaz as camadas a partir do lake (precisa de acesso a ele e ao repositório rodado); rotina completa em tasks/atualizar-dados.md
 ```
 
 Interface em português; inglês com `?lang=en`.

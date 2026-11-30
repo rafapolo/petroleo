@@ -79,18 +79,19 @@ UNION ALL SELECT 'oleo_transferencia', NOME, OPERADOR, try_cast(EXTENSAOKM AS DO
 UNION ALL SELECT 'oleo_escoamento', DUTO, NULL, try_cast(EXTENS_KM AS DOUBLE), try_cast(DIAM_POL AS DOUBLE), FLUIDO, geometria FROM {G}.geoanp_oleodutos_de_escoamento
 """
 
+# fsum e ORDER BY: a mesma entrada dá o mesmo arquivo (soma em paralelo variava 1 barril e trocava o hash)
 # Produção acumulada por poço, 2005-07 a 2023-12 (média diária do mês × dias; gotcha vazao_diaria_media_do_mes)
 PROD_POCO = f"""
 SELECT nome_poco_anp AS poco,
-       sum(petroleo_bbl_dia * day(last_day(make_date(ano, mes, 1)))) AS bbl,
-       sum(gas_total_mm3_dia * day(last_day(make_date(ano, mes, 1)))) AS gas_mm3,
+       fsum(petroleo_bbl_dia * day(last_day(make_date(ano, mes, 1)))) AS bbl,
+       fsum(gas_total_mm3_dia * day(last_day(make_date(ano, mes, 1)))) AS gas_mm3,
        max(make_date(ano, mes, 1)) FILTER (WHERE petroleo_bbl_dia > 0 OR gas_total_mm3_dia > 0) AS ultimo
 FROM {P}.poco_mes WHERE (ano > 2005 OR mes >= 7) GROUP BY 1
 """
 # Produção de 2023 por campo (bbl/dia médio do ano)
 PROD_CAMPO = f"""
-SELECT upper(trim(campo)) AS campo, sum(petroleo_bbl_dia) / 12 AS bbl_dia_2023,
-       sum(gas_total_mm3_dia) / 12 AS gas_mm3_dia_2023, bool_or(pre_sal) AS pre_sal
+SELECT upper(trim(campo)) AS campo, fsum(petroleo_bbl_dia) / 12 AS bbl_dia_2023,
+       fsum(gas_total_mm3_dia) / 12 AS gas_mm3_dia_2023, bool_or(pre_sal) AS pre_sal
 FROM {P}.poco_mes WHERE ano = 2023 GROUP BY 1
 """
 
@@ -136,7 +137,7 @@ SELECT c.NOM_CAMPO AS nome, c.NOM_BACIA AS bacia, c.OPERADOR_C AS operador, c.ET
        c.FLUIDO_PRI AS fluido, c.AMBIENTE AS ambiente, {ano('c.DAT_DESCOB')} AS descoberta,
        {ano('c.DAT_INICIO')} AS inicio, round(p.bbl_dia_2023) AS bbl_dia, round(p.gas_mm3_dia_2023) AS gas_dia,
        coalesce(p.pre_sal, false) AS pre_sal, c.geometria
-FROM {G}.bd_anp_campos_producao_sirgas c LEFT JOIN p ON p.campo = upper(trim(c.NOM_CAMPO))""",
+FROM {G}.bd_anp_campos_producao_sirgas c LEFT JOIN p ON p.campo = upper(trim(c.NOM_CAMPO)) ORDER BY c.NOM_CAMPO, ST_AsText(c.geometria)""",
          tc=["--no-tiny-polygon-reduction"]),
     dict(id="campos_devolvidos", grupo="ep", pt="Campos devolvidos", en="Relinquished fields", tipo="poligono",
          saida="pmtiles", zmin=3, zmax=11,
@@ -147,7 +148,7 @@ SELECT w.POCO AS nome, w.OPERADOR AS operador, w.CAMPO AS campo, w.BACIA AS baci
        w.TIPO AS tipo, w.CATEGORIA AS categoria, w.SITUACAO AS situacao, {ano('w.INICIO')} AS ano,
        try_cast(w.PROF_MEDID AS DOUBLE)::INTEGER AS prof, try_cast(w.LAMINA_DAG AS DOUBLE)::INTEGER AS lamina,
        round(p.bbl) AS bbl, round(p.gas_mm3) AS gas, year(p.ultimo) AS ultimo, w.geometria
-FROM {G}.bd_anp_pocos_sirgas w LEFT JOIN p ON p.poco = w.POCO""",
+FROM {G}.bd_anp_pocos_sirgas w LEFT JOIN p ON p.poco = w.POCO ORDER BY w.POCO, ST_AsText(w.geometria)""",
          tc=["-r1", "--drop-densest-as-needed", "--order-descending-by=bbl"]),
     dict(id="plataformas", grupo="ep", pt="Plataformas e unidades de produção", en="Production units",
          tipo="ponto", saida="geojson", zmin=0, ligada=True,

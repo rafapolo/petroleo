@@ -40,6 +40,5 @@ O que ficou sem ouvido humano, sem segunda via ou sem teste em aparelho de verda
 
 ## Dados
 
-- [ ] Royalties: de nov/2024 a abr/2025 a fonte traz ~780 municípios por mês, contra ~980 nos outros meses
-  (gotcha no rodado). Quando a ANP completar, refazer `pipeline/fluxo.py`.
+- [x] Royalties: a janela andou para dez/2025–nov/2026 e os meses com ~780 municípios saíram dela (`tasks/atualizar-dados.md`).
 - [ ] Produção por poço só até dez/2023 (a ANP parou de publicar o arquivo): rever se voltar.
