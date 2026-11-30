@@ -175,6 +175,7 @@ def gate(extra):
 def refaz():
     cat = RAIZ / "dados" / "camadas.json"
     _run([sys.executable, str(SCRAP / "anp_royalties_beneficiario.py"), str(RAIZ / "pipeline" / "_tmp" / "royalties.parquet")], check=True)
+    _run([sys.executable, str(SCRAP / "anp_producao_campo.py"), str(RAIZ / "pipeline" / "_tmp" / "producao_campo.parquet")], check=True)
     antes = {c["id"]: c for c in json.loads(cat.read_text())["camadas"]}
     for s in ("exporta", "fluxo", "series", "fatos"):
         _run([sys.executable, str(RAIZ / "pipeline" / f"{s}.py")], check=True)

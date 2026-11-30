@@ -1,5 +1,5 @@
 {
- "fatos": "fatos.631496a9.json",
+ "fatos": "fatos.a4438863.json",
  "grupos": [
   {
    "id": "ep",
@@ -22,6 +22,11 @@
    "en": "Transport"
   },
   {
+   "id": "energia",
+   "pt": "Gás e eletricidade",
+   "en": "Gas & power"
+  },
+  {
    "id": "refino",
    "pt": "Refino e processamento",
    "en": "Refining & processing"
@@ -30,6 +35,11 @@
    "id": "bio",
    "pt": "Biocombustíveis",
    "en": "Biofuels"
+  },
+  {
+   "id": "seg",
+   "pt": "Segurança",
+   "en": "Safety"
   },
   {
    "id": "aves",
@@ -159,11 +169,15 @@
    "en": "Production fields",
    "tipo": "poligono",
    "saida": "pmtiles",
-   "arquivo": "tiles/campos.677c8422.pmtiles",
+   "janela": [
+    "2025-10-01",
+    "2026-09-30"
+   ],
+   "arquivo": "tiles/campos.2ba888b6.pmtiles",
    "n": 427,
    "zmin": 0,
    "ligada": false,
-   "bytes": 759470
+   "bytes": 737751
   },
   {
    "id": "campos_devolvidos",
@@ -472,6 +486,196 @@
    "zmin": 0,
    "ligada": true,
    "bytes": 624
+  },
+  {
+   "id": "incidentes",
+   "grupo": "seg",
+   "pt": "Incidentes de segurança",
+   "en": "Safety incidents",
+   "tipo": "ponto",
+   "saida": "pmtiles",
+   "arquivo": "tiles/incidentes.250245bd.pmtiles",
+   "n": 26757,
+   "zmin": 0,
+   "ligada": false,
+   "bytes": 3853227,
+   "serie": {
+    "de": 2012,
+    "ate": 2026,
+    "cats": {
+     "parada": [
+      18,
+      122,
+      122,
+      333,
+      650,
+      777,
+      721,
+      1030,
+      623,
+      513,
+      517,
+      617,
+      673,
+      749,
+      794
+     ],
+     "poco": [
+      4,
+      12,
+      133,
+      178,
+      147,
+      134,
+      114,
+      87,
+      137,
+      775,
+      583,
+      379,
+      503,
+      599,
+      527
+     ],
+     "vazamento": [
+      45,
+      108,
+      148,
+      245,
+      359,
+      435,
+      542,
+      597,
+      545,
+      590,
+      559,
+      697,
+      755,
+      609,
+      492
+     ],
+     "queda": [
+      12,
+      41,
+      107,
+      157,
+      138,
+      157,
+      180,
+      244,
+      198,
+      202,
+      223,
+      259,
+      324,
+      338,
+      257
+     ],
+     "pessoas": [
+      3,
+      32,
+      49,
+      51,
+      38,
+      110,
+      106,
+      75,
+      68,
+      75,
+      87,
+      162,
+      181,
+      178,
+      161
+     ],
+     "fogo": [
+      7,
+      34,
+      33,
+      83,
+      133,
+      124,
+      98,
+      108,
+      92,
+      104,
+      109,
+      109,
+      112,
+      107,
+      101
+     ],
+     "outro": [
+      19,
+      60,
+      157,
+      260,
+      288,
+      232,
+      174,
+      116,
+      118,
+      107,
+      54,
+      84,
+      71,
+      92,
+      61
+     ]
+    }
+   }
+  },
+  {
+   "id": "termeletricas",
+   "grupo": "energia",
+   "pt": "Termelétricas a combustível fóssil",
+   "en": "Fossil-fuel power plants",
+   "tipo": "ponto",
+   "saida": "geojson",
+   "arquivo": "termeletricas.a3697bb5.geojson",
+   "n": 111,
+   "zmin": 0,
+   "ligada": false,
+   "bytes": 28785
+  },
+  {
+   "id": "entrega",
+   "grupo": "energia",
+   "pt": "Pontos de entrega de gás",
+   "en": "Gas delivery points",
+   "tipo": "ponto",
+   "saida": "geojson",
+   "arquivo": "entrega.356ac883.geojson",
+   "n": 165,
+   "zmin": 0,
+   "ligada": false,
+   "bytes": 35171
+  },
+  {
+   "id": "compressao",
+   "grupo": "energia",
+   "pt": "Estações de compressão",
+   "en": "Compressor stations",
+   "tipo": "ponto",
+   "saida": "geojson",
+   "arquivo": "compressao.4d4f1bfb.geojson",
+   "n": 56,
+   "zmin": 0,
+   "ligada": false,
+   "bytes": 11314
+  },
+  {
+   "id": "distribuicao",
+   "grupo": "energia",
+   "pt": "Redes de distribuição de gás",
+   "en": "Gas distribution networks",
+   "tipo": "linha",
+   "saida": "pmtiles",
+   "arquivo": "tiles/distribuicao.9e1316ec.pmtiles",
+   "n": 19,
+   "zmin": 2,
+   "ligada": false,
+   "bytes": 1300339
   },
   {
    "id": "etanol",

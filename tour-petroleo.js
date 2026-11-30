@@ -114,7 +114,9 @@
         if (!xy) continue;
         const p = m.project(xy);
         if (p.x < 0 || p.x > w || p.y < 0 || p.y > h) continue;
-        els.push({ classe: cl, x: (p.x / w) * 2 - 1, y: p.y / h, peso: cl === 'plataforma' ? 3 : cl === 'fluxo' ? 2 : 1, id: f.id ?? i });
+        els.push({ classe: cl, x: (p.x / w) * 2 - 1, y: p.y / h, peso: cl === 'plataforma' ? 3 : cl === 'fluxo' ? 2 : 1,
+          // GeoJSON não tem id: o nome (e não a posição na lista, que muda com a ordem dos ladrilhos) fixa a nota
+          id: f.id ?? (f.properties.nome != null ? `${f.properties.nome}|${f.properties.k ?? ''}` : i) });
       }
       return els;
     },

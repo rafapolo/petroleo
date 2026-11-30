@@ -18,7 +18,11 @@ royalties até os municípios.
 ## O que tem
 
 - **Exploração e produção**: bacias sedimentares, polígono do pré-sal, setores, blocos sob contrato, planos de avaliação,
-  campos (cor = produção de 2023), campos devolvidos, poços (tamanho = petróleo produzido de 2005 a 2023) e plataformas.
+  campos (cor = petróleo por dia nos 12 meses mais recentes), campos devolvidos, poços (tamanho = petróleo produzido de 2005
+  a 2023) e plataformas.
+- **Gás e eletricidade** (EPE): termelétricas a gás, óleo e carvão, em operação e previstas; pontos de entrega, estações de
+  compressão e redes de distribuição de gás.
+- **Segurança**: 26.757 incidentes comunicados à ANP desde 2012, por tipo e gravidade, com linha do tempo.
 - **Leilões**: blocos arrematados por rodada e regime (concessão, partilha, cessão onerosa), áreas em oferta, blocos
   devolvidos e judicializados.
 - **Infraestrutura**: gasodutos e oleodutos, terminais de líquidos e de GNL, refinarias, unidades e polos de processamento
@@ -36,7 +40,8 @@ tabela por grupo idêntico, um servidor por tema). Ficaram de fora a sísmica e 
 
 - **ANP**: geoserviços de exploração e produção, abastecimento e infraestrutura; produção de petróleo e gás por poço;
   royalties e participação especial.
-- **IBGE**: limites estaduais e sedes municipais.
+- **EPE**: termelétricas e a malha de gás.
+- **IBGE**: limites estaduais e municipais e sedes municipais.
 - **[GBIF.org](https://www.gbif.org)**: ocorrências de aves, com a licença de cada conjunto (CC0 ou CC BY).
 
 ## Como é feito

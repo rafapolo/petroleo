@@ -55,6 +55,17 @@ Poços e campos foram regerados com ordem e soma determinísticas (o conteúdo �
 **Continua parado na fonte:** produção por poço (dez/2023; conferido na página em 2026-11-30, nenhum arquivo mais novo).
 **Não revisto nesta rodada:** PIB (IBGE), malhas e sedes municipais (sede é de 2010).
 
+## Camadas feitas em 2026-11-30 (1 a 4 da lista abaixo)
+
+- **Campos**: cor = petróleo por dia nos 12 meses de competência mais recentes (out/2025–set/2026), das planilhas de
+  apuração de royalties (raspador local `anp_producao_campo.py`, chamado no `refaz`). A soma bate com a série estadual em
+  todos os 12 meses (diferença ≤ 0,002%). Gás ficou de fora: a coluna é a base dos royalties, 41–47% do produzido.
+  As áreas de acordo (`AnC_MERO`, `AnC_TUPI`...) não casam com campo do cadastro: 0,8% do volume, dito nas notas.
+  Duas planilhas de 2025 (jun e jul) vêm com vírgula decimal e não entram; a janela de 12 meses não precisa delas.
+- **Incidentes**: 26.757 de 2012 a hoje (fora 1.538 só com "Reclassificação" e 2.723 com ano 1900); categoria pela mais
+  grave entre os tipos informados, tamanho pela gravidade, contorno quando houve morte (36 mortes).
+- **Termelétricas, entrega, compressão, distribuição**: da EPE, sem tratamento.
+
 ## Camadas propostas
 
 | # | camada | o que tem | medida | esforço |

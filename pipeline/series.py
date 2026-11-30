@@ -34,6 +34,10 @@ def main():
     nomes = sorted({n for n, _ in esp}, key=lambda n: -sum(v for (k, _), v in esp.items() if k == n))
     por["aves"]["serie"] = {"meses": [meses.get(m, 0) for m in range(1, 13)],
                             "especies": {n: [esp.get((n, m), 0) for m in range(1, 13)] for n in nomes}}
+    inc = Counter((p["cat"], p["ano"]) for p in linhas("incidentes"))
+    i0, i1 = min(a for _, a in inc), max(a for _, a in inc)
+    por["incidentes"]["serie"] = {"de": i0, "ate": i1, "cats": {c: [inc.get((c, a), 0) for a in range(i0, i1 + 1)]
+                                                               for c in ("parada", "poco", "vazamento", "queda", "pessoas", "fogo", "outro")}}
     cat_p.write_text(json.dumps(cat, ensure_ascii=False, indent=1))
     print(f"leilões {a0}–{a1} ({sem_ano} sem ano); aves por mês {por['aves']['serie']['meses']}")
 

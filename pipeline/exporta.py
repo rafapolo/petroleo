@@ -117,7 +117,7 @@ def main():
         for velho in DADOS.glob(("tiles/" if c["saida"] != "geojson" else "") + f"{c['id']}.*"):
             velho.unlink()
         alvo.write_bytes(final.read_bytes())
-        antigo[c["id"]] = {k: c[k] for k in ("id", "grupo", "pt", "en", "tipo", "saida") if k in c} | {
+        antigo[c["id"]] = {k: c[k] for k in ("id", "grupo", "pt", "en", "tipo", "saida", "janela") if k in c} | {
             "arquivo": arq, "n": n, "zmin": c.get("zmin", 0), "ligada": bool(c.get("ligada")),
             "bytes": alvo.stat().st_size}
         print(f"{c['id']:<18} {n:>7} feições  {alvo.stat().st_size / 1e6:6.2f} MB  {time.time() - t0:5.1f}s", flush=True)

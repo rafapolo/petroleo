@@ -9,15 +9,17 @@ const I18N = {
 <p>Tudo o que a ANP publica nos seus geoserviços de exploração e produção, abastecimento e infraestrutura, num mapa só, sem as camadas repetidas que a fonte publica com vários nomes.</p>
 <h4>O que cada camada diz</h4>
 <ul><li><b>Poços</b>: o cadastro da ANP (<span data-n="pocos"></span>). O tamanho é o petróleo produzido de jul/2005 a dez/2023, a série por poço que a ANP publica.</li>
-<li><b>Campos</b>: a cor é a produção média de 2023.</li>
+<li><b>Campos</b>: a cor é o petróleo por dia, na média de <span data-janela="campos"></span>. O volume das áreas de acordo (0,8% do total) não entra em campo nenhum.</li>
+<li><b>Incidentes</b>: o que as empresas comunicaram à ANP desde 2012, na posição que elas informaram. A maioria é parada de emergência ou quase acidente: mais pontos pode ser mais comunicação, não mais perigo.</li>
+<li><b>Gás e eletricidade</b>: termelétricas, entrega, compressão e distribuição do mapa da EPE; a rede de distribuição tem detalhe desigual entre os estados.</li>
 <li><b>Plataformas</b>: só as 183 unidades em operação; as desativadas não estão na fonte.</li>
 <li><b>Leilões</b>: todas as rodadas, numa camada com ano e regime. A Rodada Zero (1998) não foi leilão: foram as áreas que a Petrobras já tinha, concedidas com dispensa de licitação.</li>
 <li><b>Royalties</b>: royalties e participação especial pagos aos municípios, <span data-janela></span>. A ANP não publica de qual campo sai cada pagamento: o arco parte do centro da produção confrontante ao estado.</li></ul>
 <h4>Fontes</h4>
-<p>ANP: geoserviços (camadas), produção de petróleo e gás por poço, royalties e participação especial. IBGE: limites estaduais e sedes municipais. Aves: ocorrências do <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a>, com a licença de cada conjunto de dados (CC0 ou CC BY), de museus, monitoramentos de praia e observadores.</p>
+<p>ANP: geoserviços (camadas), produção de petróleo e gás por poço, royalties e participação especial. EPE: gás e termelétricas. IBGE: limites estaduais e municipais e sedes. Aves: ocorrências do <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a>, com a licença de cada conjunto de dados (CC0 ou CC BY), de museus, monitoramentos de praia e observadores.</p>
 <p>Código e método: <a href="https://github.com/rafapolo/petroleo" target="_blank" rel="noopener">github.com/rafapolo/petroleo</a></p>`,
     leiloes_ate: 'blocos arrematados até', concessao: 'concessão', partilha: 'partilha', cessao: 'cessão onerosa',
-    fonte: 'Dados: ANP (geoserviços, produção por poço, royalties), IBGE e GBIF.org.', ver_filme: '▶ ver o filme (2 min)',
+    fonte: 'Dados: ANP (geoserviços, produção por poço, royalties), EPE, IBGE e GBIF.org.', ver_filme: '▶ ver o filme (2 min)',
     feicoes: 'feições', municipios: 'municípios', nenhum: 'nada aqui', recebeu: 'recebeu',
     de_total: 'do total pago a municípios',
     fluxo_nota: 'A ANP publica quanto cada município recebe, não de qual campo: o arco sai do centro da produção confrontante ao estado.',
@@ -32,6 +34,8 @@ const I18N = {
     f_bpd: 'capacidade (barris/dia)', f_sigla: 'sigla', f_materia: 'matéria-prima', f_m3_dia: 'capacidade (m³/dia)',
     f_bandeira: 'bandeira', f_suspensao: 'suspensão', f_royalties: 'royalties (R$)', f_pe: 'participação especial (R$)',
     f_total: 'total (R$)', f_rank: 'posição',
+    inc_fogo: 'fogo e explosão', inc_pessoas: 'feridos e mortes', inc_vazamento: 'vazamentos', inc_poco: 'poço e barreiras', inc_queda: 'queda e colisão', inc_parada: 'parada de emergência', inc_outro: 'outros',
+    f_cat: 'categoria', f_det: 'tipos informados', f_grav: 'gravidade', f_mortes: 'mortes', f_feridos: 'feridos graves', f_combustivel: 'combustível', f_mw: 'potência (MW)', f_segmento: 'segmento', f_mmm3d: 'vazão (milhões m³/dia)',
     sim: 'sim', nao: 'não', M: 'mar', T: 'terra',
     gas_transporte: 'gasoduto de transporte', gas_escoamento: 'gasoduto de escoamento', oleo_transporte: 'oleoduto de transporte',
     oleo_transferencia: 'oleoduto de transferência', oleo_escoamento: 'oleoduto de escoamento',
@@ -45,15 +49,17 @@ const I18N = {
 <p>Everything ANP, Brazil’s oil regulator, publishes in its exploration & production, supply and infrastructure geoservices, in one map, without the repeated layers the source publishes under several names.</p>
 <h4>What each layer says</h4>
 <ul><li><b>Wells</b>: ANP’s registry (<span data-n="pocos"></span>). Size is the oil produced from Jul 2005 to Dec 2023, the per-well series ANP publishes.</li>
-<li><b>Fields</b>: colour is 2023 average production.</li>
+<li><b>Fields</b>: colour is oil per day, averaged over <span data-janela="campos"></span>. Output of unitised uncontracted areas (0.8% of the total) is not assigned to any field.</li>
+<li><b>Incidents</b>: what companies reported to ANP since 2012, at the position they gave. Most are emergency shutdowns or near misses: more dots can mean more reporting, not more danger.</li>
+<li><b>Gas & power</b>: power plants, delivery points, compressors and distribution from EPE’s map; distribution detail varies by state.</li>
 <li><b>Platforms</b>: only the 183 units in operation; decommissioned ones are not in the source.</li>
 <li><b>Licensing rounds</b>: every round, in one layer with year and regime. Round Zero (1998) was not an auction: it granted Petrobras the areas it already held, without bidding.</li>
 <li><b>Royalties</b>: royalties and special participation paid to municipalities, <span data-janela></span>. ANP does not publish which field each payment comes from: each arc starts at the centre of the production off the state’s coast.</li></ul>
 <h4>Sources</h4>
-<p>ANP: geoservices (layers), oil and gas production per well, royalties and special participation. IBGE: state boundaries and municipal seats. Birds: occurrences from <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a>, under each dataset’s licence (CC0 or CC BY), from museums, beach monitoring and observers.</p>
+<p>ANP: geoservices (layers), oil and gas production per well, royalties and special participation. EPE: gas and power plants. IBGE: state and municipal boundaries and seats. Birds: occurrences from <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a>, under each dataset’s licence (CC0 or CC BY), from museums, beach monitoring and observers.</p>
 <p>Code and method: <a href="https://github.com/rafapolo/petroleo" target="_blank" rel="noopener">github.com/rafapolo/petroleo</a></p>`,
     leiloes_ate: 'blocks awarded up to', concessao: 'concession', partilha: 'production sharing', cessao: 'transfer of rights',
-    fonte: 'Data: ANP (geoservices, production per well, royalties), IBGE and GBIF.org.', ver_filme: '▶ watch the film (2 min)',
+    fonte: 'Data: ANP (geoservices, production per well, royalties), EPE, IBGE and GBIF.org.', ver_filme: '▶ watch the film (2 min)',
     feicoes: 'features', municipios: 'municipalities', nenhum: 'nothing here', recebeu: 'received',
     de_total: 'of everything paid to municipalities',
     fluxo_nota: 'ANP publishes how much each municipality receives, not from which field: each arc starts at the centre of the production off its state.',
@@ -68,6 +74,9 @@ const I18N = {
     f_bpd: 'capacity (barrels/day)', f_sigla: 'code', f_materia: 'feedstock', f_m3_dia: 'capacity (m³/day)',
     f_bandeira: 'brand', f_suspensao: 'suspension', f_royalties: 'royalties (R$)', f_pe: 'special participation (R$)',
     f_total: 'total (R$)', f_rank: 'rank',
+    inc_fogo: 'fire and explosion', inc_pessoas: 'injuries and deaths', inc_vazamento: 'spills and leaks', inc_poco: 'well and barriers', inc_queda: 'drops and collisions', inc_parada: 'emergency shutdown', inc_outro: 'other',
+    f_cat: 'category', f_det: 'reported types', f_grav: 'severity', f_mortes: 'deaths', f_feridos: 'serious injuries', f_combustivel: 'fuel', f_mw: 'capacity (MW)', f_segmento: 'segment', f_mmm3d: 'flow (million m³/day)',
+    v_leve: 'minor', v_moderado: 'moderate', v_grave: 'serious', 'v_em operação': 'operating', v_prevista: 'planned', v_Existente: 'existing', v_Previsto: 'planned', v_Indicativo: 'indicative',
     sim: 'yes', nao: 'no', M: 'sea', T: 'land',
     gas_transporte: 'gas transmission pipeline', gas_escoamento: 'gas gathering pipeline', oleo_transporte: 'oil transport pipeline',
     oleo_transferencia: 'oil transfer pipeline', oleo_escoamento: 'oil gathering pipeline',

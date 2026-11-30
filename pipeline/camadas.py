@@ -9,7 +9,12 @@ bd_anp_pocos_sirgas (o cadastro mais recente, 31.348); sísmica nas tabelas bd_a
 leilões com uma tabela por rodada, sem repetir OPC4/OPC5/OPP2/OPP4, que aparecem nos dois servidores.
 """
 
+from pathlib import Path
+
+import polars as pl
+
 G = "br_anp_geo"
+E = "br_epe_webmap"
 P = "br_anp_producao"
 
 
@@ -88,12 +93,45 @@ SELECT nome_poco_anp AS poco,
        max(make_date(ano, mes, 1)) FILTER (WHERE petroleo_bbl_dia > 0 OR gas_total_mm3_dia > 0) AS ultimo
 FROM {P}.poco_mes WHERE (ano > 2005 OR mes >= 7) GROUP BY 1
 """
-# Produção de 2023 por campo (bbl/dia médio do ano)
-PROD_CAMPO = f"""
-SELECT upper(trim(campo)) AS campo, fsum(petroleo_bbl_dia) / 12 AS bbl_dia_2023,
-       fsum(gas_total_mm3_dia) / 12 AS gas_mm3_dia_2023, bool_or(pre_sal) AS pre_sal
-FROM {P}.poco_mes WHERE ano = 2023 GROUP BY 1
-"""
+# Petróleo por campo, média diária dos 12 meses mais recentes (planilhas de apuração da ANP; refaz em atualiza.py).
+# Só petróleo: o gás da planilha é a base dos royalties, 41 a 47% do produzido, e não serve como produção.
+_PC = pl.read_parquet(Path(__file__).parent / "_tmp" / "producao_campo.parquet")
+_COMP = sorted(_PC["competencia"].unique())
+JANELA_CAMPO = [str(_COMP[0]), str(pl.Series([_COMP[-1]]).dt.month_end()[0])]
+_DIAS = (pl.Series([_COMP[-1]]).dt.month_end()[0] - _COMP[0]).days + 1
+assert len(_COMP) == 12 and 365 <= _DIAS <= 366, _COMP
+
+
+def prod_campo() -> str:
+    r = (_PC.group_by("campo").agg(pl.col("petroleo_m3").sum()).sort("campo")
+         .with_columns((pl.col("petroleo_m3") * 6.2898 / _DIAS).round(1)))
+    return ", ".join("('{}', {!r}::DOUBLE)".format(c.replace("'", "''"), v) for c, v in r.iter_rows())
+
+
+# categoria do incidente pelos tipos que a empresa marcou; a mais grave vence
+def _inc(*termos):
+    return "bool_or(regexp_matches(lower(strip_accents(tipo_de_incidente)), '" + "|".join(termos) + "'))"
+
+
+INCIDENTES = f"""
+WITH t AS (SELECT numero,
+  CASE WHEN {_inc('incendio', 'explos', 'detonacao')} THEN 'fogo'
+       WHEN {_inc('fatalidade', 'ferimento', 'obito')} THEN 'pessoas'
+       WHEN {_inc('descarga', 'perda de contencao', 'vazamento', 'mancha', 'descarte')} THEN 'vazamento'
+       WHEN {_inc('bop', 'blowout', 'kick', 'csb', 'perda de circulacao', 'barreira', 'coluna')} THEN 'poco'
+       WHEN {_inc('queda', 'afundamento', 'abalroamento', 'posicionamento', 'ancoragem')} THEN 'queda'
+       WHEN {_inc('parada', 'interrupcao', 'queima ou emissao')} THEN 'parada' ELSE 'outro' END AS cat,
+  CASE max(CASE dsc_gravidade_tipo WHEN 'GRAVE' THEN 3 WHEN 'MODERADO' THEN 2 WHEN 'LEVE' THEN 1 END)
+    WHEN 3 THEN 'grave' WHEN 2 THEN 'moderado' WHEN 1 THEN 'leve' END AS grav,
+  bool_or(dsc_quase_acidente_acidente = 'Acidente') AS acid,
+  string_agg(DISTINCT regexp_replace(tipo_de_incidente, '^[A-Z]+ - ', ''), '; ' ORDER BY regexp_replace(tipo_de_incidente, '^[A-Z]+ - ', '')) AS det
+  FROM br_anp_dados_abertos.incidentes_tipo WHERE tipo_de_incidente <> 'Reclassificação' GROUP BY numero)
+SELECT i.instalacao AS nome, t.cat, t.grav, t.acid, t.det, i.ano, trim(regexp_replace(i.empresa, '\\s*\\([0-9]+\\)', '')) AS empresa,
+  NULLIF(i.numero_fatalidades, 0) AS mortes, NULLIF(i.numero_de_feridos_graves, 0) AS feridos,
+  ST_Point(i.longitude, i.latitude) AS geometria
+FROM br_anp_dados_abertos.incidentes i JOIN t USING (numero)
+WHERE i.ano BETWEEN 2012 AND year(current_date) AND i.longitude BETWEEN -75 AND -28 AND i.latitude BETWEEN -36 AND 7
+ORDER BY i.ano, i.numero"""
 
 CAMADAS = [
     # ── base ──
@@ -132,12 +170,14 @@ CAMADAS = [
          sql=f"SELECT NOME_PAD AS nome, NOM_BACIA AS bacia, {ano('DAT_INICIO')} AS ano, geometria FROM {G}.geoanp_pad"),
     dict(id="campos", grupo="ep", pt="Campos de produção", en="Production fields", tipo="poligono",
          saida="pmtiles", zmin=0, zmax=12,
-         sql=f"""WITH p AS ({PROD_CAMPO})
+         janela=JANELA_CAMPO,
+         sql=f"""WITH p(campo, bbl) AS (VALUES {prod_campo()}),
+ps AS (SELECT upper(strip_accents(trim(campo))) AS campo, bool_or(pre_sal) AS pre_sal FROM {P}.poco_mes WHERE ano = 2023 GROUP BY 1)
 SELECT c.NOM_CAMPO AS nome, c.NOM_BACIA AS bacia, c.OPERADOR_C AS operador, c.ETAPA AS etapa,
        c.FLUIDO_PRI AS fluido, c.AMBIENTE AS ambiente, {ano('c.DAT_DESCOB')} AS descoberta,
-       {ano('c.DAT_INICIO')} AS inicio, round(p.bbl_dia_2023) AS bbl_dia, round(p.gas_mm3_dia_2023) AS gas_dia,
-       coalesce(p.pre_sal, false) AS pre_sal, c.geometria
-FROM {G}.bd_anp_campos_producao_sirgas c LEFT JOIN p ON p.campo = upper(trim(c.NOM_CAMPO)) ORDER BY c.NOM_CAMPO, ST_AsText(c.geometria)""",
+       {ano('c.DAT_INICIO')} AS inicio, round(p.bbl) AS bbl_dia, coalesce(ps.pre_sal, false) AS pre_sal, c.geometria
+FROM {G}.bd_anp_campos_producao_sirgas c LEFT JOIN p ON upper(strip_accents(trim(p.campo))) = upper(strip_accents(trim(c.NOM_CAMPO)))
+LEFT JOIN ps ON ps.campo = upper(strip_accents(trim(c.NOM_CAMPO))) ORDER BY c.NOM_CAMPO, ST_AsText(c.geometria)""",
          tc=["--no-tiny-polygon-reduction"]),
     dict(id="campos_devolvidos", grupo="ep", pt="Campos devolvidos", en="Relinquished fields", tipo="poligono",
          saida="pmtiles", zmin=3, zmax=11,
@@ -192,6 +232,21 @@ FROM {G}.bd_anp_pocos_sirgas w LEFT JOIN p ON p.poco = w.POCO ORDER BY w.POCO, S
          saida="geojson", ligada=True, zmin=0, sql=f"SELECT EMPRESA AS nome, MUNICIPIO AS municipio, UF AS uf, geometria FROM {G}.geoanp_formuladores_de_combustiveis"),
     dict(id="solventes", grupo="refino", pt="Produtores de solventes", en="Solvent producers", tipo="ponto",
          saida="geojson", ligada=True, zmin=0, sql=f"SELECT EMPRESA AS nome, MUNICIPIO AS municipio, UF AS uf, geometria FROM {G}.bd_anp_produtores_de_solventes"),
+    # ── segurança ──
+    dict(id="incidentes", grupo="seg", pt="Incidentes de segurança", en="Safety incidents", tipo="ponto", saida="pmtiles",
+         zmin=0, zmax=11, sql=INCIDENTES, tc=["-r1", "--drop-densest-as-needed"]),
+    # ── gás e eletricidade (EPE) ──
+    dict(id="termeletricas", grupo="energia", pt="Termelétricas a combustível fóssil", en="Fossil-fuel power plants", tipo="ponto",
+         saida="geojson", zmin=0,
+         sql=f"SELECT nome, combust AS combustivel, try_cast(potencia AS DOUBLE) / 1000 AS mw, 'em operação' AS situacao, year(try_cast(ini_oper AS DATE)) AS ano, "
+             f"propriet AS dono, geometria FROM {E}.ute_fossil_existente UNION ALL BY NAME "
+             f"SELECT nome, combust AS combustivel, try_cast(potencia AS DOUBLE) / 1000 AS mw, 'prevista' AS situacao, try_cast(ano_prev AS INTEGER) AS ano, geometria FROM {E}.ute_fossil_planejada"),
+    dict(id="entrega", grupo="energia", pt="Pontos de entrega de gás", en="Gas delivery points", tipo="ponto", saida="geojson", zmin=0,
+         sql=f"SELECT nome, segmento, transporta AS operador, municipio, estado AS uf, geometria FROM {E}.pontos_entrega_gas_natural"),
+    dict(id="compressao", grupo="energia", pt="Estações de compressão", en="Compressor stations", tipo="ponto", saida="geojson", zmin=0,
+         sql=f"SELECT nome, classifica AS situacao, transporta AS operador, municipio, uf, try_cast(mmm3d AS DOUBLE) AS mmm3d, geometria FROM {E}.estacoes_compressao"),
+    dict(id="distribuicao", grupo="energia", pt="Redes de distribuição de gás", en="Gas distribution networks", tipo="linha", saida="pmtiles",
+         zmin=2, zmax=12, sql=f"SELECT distrib AS nome, uf, geometria FROM {E}.gasodutos_distribuicao ORDER BY distrib, uf", tc=["--simplification=3"]),
     # ── biocombustíveis ──
     dict(id="etanol", grupo="bio", pt="Usinas de etanol", en="Ethanol plants", tipo="ponto", saida="geojson", zmin=0,
          sql=f"SELECT NOME_USINA AS nome, EMPRESA AS empresa, MUNICIPIO AS municipio, UF AS uf, MAT_PRIMA AS materia, try_cast(CPH_M3_DIA AS DOUBLE) AS m3_dia, geometria FROM {G}.geoanp_usinas_de_etanol"),
@@ -219,8 +274,10 @@ GRUPOS = [
     ("ep", "Exploração e produção", "Exploration & production"),
     ("leiloes", "Leilões", "Licensing rounds"),
     ("infra", "Escoamento e transporte", "Transport"),
+    ("energia", "Gás e eletricidade", "Gas & power"),
     ("refino", "Refino e processamento", "Refining & processing"),
     ("bio", "Biocombustíveis", "Biofuels"),
+    ("seg", "Segurança", "Safety"),
     ("aves", "Vida marinha", "Marine life"),
     ("abast", "Abastecimento", "Retail"),
     ("base", "Base", "Base"),

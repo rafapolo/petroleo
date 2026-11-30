@@ -21,13 +21,13 @@ const C = {
   dutos: css('--gas'), terminais_liq: '#26c6da', terminais_gnl: '#00e5ff',
   refinarias: '#ff5a36', upgn: '#ffd166', ppgn: '#ffbe0b', petroquimicas: '#c77dff', formuladores: '#adb5bd', solventes: '#8d99ae',
   etanol: '#d4e157', biodiesel: '#2ecc71', biometano: '#0fa3a3', aves: '#e8eef5', postos: ESCURO ? '#e9e4d4' : '#5a5348',
-  fluxo: css('--fluxo'), fluxo2: ESCURO ? '#8a6410' : '#6b4e00', municipios: ESCURO ? '#3a424c' : '#a9aeaa', batimetria: ESCURO ? '#1b3550' : '#9db6c6', uf: css('--uf'),
+  fluxo: css('--fluxo'), fluxo2: ESCURO ? '#8a6410' : '#6b4e00', incidentes: '#ff4d6d', termeletricas: '#ff8c42', entrega: '#4cc9f0', compressao: '#f72585', distribuicao: ESCURO ? '#8ecae6' : '#23779b', municipios: ESCURO ? '#3a424c' : '#a9aeaa', batimetria: ESCURO ? '#1b3550' : '#9db6c6', uf: css('--uf'),
 };
 
 // ordem de baixo para cima; cada camada da ANP vira uma ou mais camadas do MapLibre com prefixo `<id>`
 const ORDEM = ['batimetria', 'uf-fill', 'municipios-line', 'bacias', 'setores', 'sismica3d', 'naosismico', 'sismica2d', 'oferta', 'devolvidos',
-  'leiloes', 'blocos', 'pad', 'campos_devolvidos', 'campos', 'judicializados', 'presal', 'uf-line', 'dutos', 'fluxo-arco',
-  'postos', 'pocos', 'etanol', 'biodiesel', 'biometano', 'formuladores', 'solventes', 'petroquimicas', 'upgn', 'ppgn',
+  'leiloes', 'blocos', 'pad', 'campos_devolvidos', 'campos', 'judicializados', 'presal', 'uf-line', 'distribuicao', 'dutos', 'fluxo-arco',
+  'postos', 'pocos', 'incidentes', 'entrega', 'compressao', 'etanol', 'biodiesel', 'biometano', 'formuladores', 'solventes', 'petroquimicas', 'upgn', 'ppgn', 'termeletricas',
   'terminais_liq', 'terminais_gnl', 'refinarias', 'plataformas', 'fluxo-ponto', 'municipios-nome'];
 
 const linhaZ = (a, b) => ['interpolate', ['linear'], ['zoom'], 3, a, 10, b];
@@ -114,23 +114,40 @@ ESTILO.aves = () => [{ id: 'aves-pt', type: 'circle', paint: {
   'circle-stroke-width': 0.6, 'circle-stroke-color': ESCURO ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.8)' } }];
 for (const id of ['terminais_liq', 'terminais_gnl', 'upgn', 'ppgn', 'petroquimicas', 'formuladores', 'solventes', 'etanol', 'biodiesel', 'biometano'])
   ESTILO[id] = () => [pontos(id, C[id], [2.5, 7])];
+for (const id of ['entrega', 'compressao']) ESTILO[id] = () => [pontos(id, C[id], [2.2, 6],
+  { 'circle-opacity': ['case', ['in', ['coalesce', ['get', 'situacao'], ''], ['literal', ['Previsto', 'Indicativo']]], 0.25, 1] })];
+ESTILO.distribuicao = () => [{ id: 'distribuicao-line', type: 'line', paint: { 'line-color': C.distribuicao, 'line-width': linhaZ(0.5, 1.6), 'line-opacity': 0.8 } }];
+// incidente: cor = o que aconteceu, tamanho = gravidade informada
+const INC = { fogo: '#ff5a36', pessoas: '#ff2e7e', vazamento: '#7b61ff', poco: '#2aa6a1', queda: '#f2a541', parada: '#8d99ae', outro: '#b9a38a' };
+const corInc = ['match', ['get', 'cat'], ...Object.entries(INC).flat(), '#999'];
+ESTILO.incidentes = () => [{ id: 'incidentes-pt', type: 'circle', paint: { 'circle-color': corInc, 'circle-opacity': 0.7,
+  'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, ['match', ['get', 'grav'], 'grave', 2.6, 'moderado', 1.6, 1], 10, ['match', ['get', 'grav'], 'grave', 10, 'moderado', 6, 3.2]],
+  'circle-stroke-width': ['case', ['has', 'mortes'], 1.6, 0], 'circle-stroke-color': css('--ink') } }];
+// termelétrica: cor = combustível, tamanho = potência, vazada = prevista
+const COMB = () => ({ gas: ESCURO ? '#06d6a0' : '#0a9b74', oleo: ESCURO ? '#c9a227' : '#7a5a00', carvao: ESCURO ? '#9aa0a6' : '#3c4043', outro: '#a78bfa' });
+const corComb = () => { const k = COMB(); return ['case', ['in', 'Gás Natural', ['get', 'combustivel']], k.gas, ['in', 'Óleo', ['get', 'combustivel']], k.oleo,
+  ['in', 'Carvão', ['get', 'combustivel']], k.carvao, k.outro]; };
+const raioMW = (a, b) => ['interpolate', ['linear'], ['sqrt', ['coalesce', ['get', 'mw'], 0]], 0, a, 40, b];
+ESTILO.termeletricas = () => [pontos('termeletricas', corComb(), [4, 12], { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, raioMW(2, 9), 10, raioMW(4, 22)],
+  'circle-opacity': ['case', ['==', ['get', 'situacao'], 'prevista'], 0.12, 0.85], 'circle-stroke-color': corComb(), 'circle-stroke-width': 1.5 })];
 ESTILO.refinarias = () => [pontos('refinarias', C.refinarias, [4, 12], { 'circle-radius': ['interpolate', ['linear'], ['zoom'],
   3, ['interpolate', ['linear'], ['sqrt', ['coalesce', ['get', 'bpd'], 0]], 0, 3, 650, 9], 10, ['interpolate', ['linear'], ['sqrt', ['coalesce', ['get', 'bpd'], 0]], 0, 6, 650, 20]] })];
 
 // campos mostrados na ficha, por camada (o resto das propriedades fica de fora)
 const FICHA = {
   pocos: ['operador', 'campo', 'bacia', 'tm', 'tipo', 'situacao', 'ano', 'prof', 'lamina', 'bbl', 'gas', 'ultimo'],
-  campos: ['operador', 'bacia', 'etapa', 'fluido', 'ambiente', 'descoberta', 'inicio', 'bbl_dia', 'gas_dia', 'pre_sal'],
+  campos: ['operador', 'bacia', 'etapa', 'fluido', 'ambiente', 'descoberta', 'inicio', 'bbl_dia', 'pre_sal'],
+  incidentes: ['cat', 'det', 'grav', 'ano', 'empresa', 'mortes', 'feridos'], termeletricas: ['combustivel', 'mw', 'situacao', 'ano', 'dono'],
   plataformas: ['tipo', 'operador', 'dono', 'lamina', 'bbl_dia', 'gas_dia', 'ano', 'campos'],
   blocos: ['operador', 'bacia', 'rodada', 'ano', 'ambiente'], leiloes: ['rotulo', 'ano', 'regime', 'bacia'],
   dutos: ['classe', 'operador', 'fluido', 'km', 'pol'], postos: ['bandeira', 'tipo', 'municipio', 'uf'],
   fluxo: ['royalties', 'pe', 'total', 'rank'],
   aves: ['especie', 'mes', 'ano', 'n', 'conjunto'],
 };
-const NUMERO = new Set(['bbl', 'gas', 'bbl_dia', 'gas_dia', 'prof', 'lamina', 'km2', 'km', 'm3', 'bpd', 'm3_dia', 'royalties', 'pe', 'total']);
+const NUMERO = new Set(['bbl', 'gas', 'bbl_dia', 'gas_dia', 'prof', 'lamina', 'km2', 'km', 'm3', 'bpd', 'm3_dia', 'royalties', 'pe', 'total', 'mw', 'mmm3d', 'mortes', 'feridos']);
 
 let mapa, CAT, porId = {};
-const estado = { ligadas: new Set(), ano: 2026, mes: 0, animando: 0 };
+const estado = { ligadas: new Set(), ano: 2026, mes: 0, inc: 0, animando: 0 };
 window.__estado = () => ({ ligadas: [...estado.ligadas].sort(), ano: estado.ano, mes: estado.mes, tres: !!estado.tres,
   camera: mapa && { centro: mapa.getCenter().toArray(), zoom: mapa.getZoom(), pitch: mapa.getPitch(), bearing: mapa.getBearing() } });
 
@@ -158,6 +175,7 @@ function liga(id, on = true) {
       if (c.saida === 'pmtiles') spec['source-layer'] = id;
       if (id === 'leiloes') spec.filter = filtroAno();
       if (id === 'aves') spec.filter = filtroMes();
+      if (id === 'incidentes') spec.filter = filtroInc();
       mapa.addLayer(spec, primeiraAcima(l.id));
     }
     estado.ligadas.add(id);
@@ -167,7 +185,7 @@ function liga(id, on = true) {
   }
   const b = document.querySelector(`.cam[data-id="${id}"]`);
   if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  if (id === 'leiloes' || id === 'aves') Linha.camada(id, on);
+  if (id === 'leiloes' || id === 'aves' || id === 'incidentes') Linha.camada(id, on);
   if (on) topo();
   if (tres && estado.tres) terra3D(id, on);
   if (id === 'fluxo') on ? anima() : null;
@@ -175,6 +193,12 @@ function liga(id, on = true) {
 
 function topo() {
   for (const l of ['plataformas-3d', 'realce-aureola', 'realce-anel', 'realce-linha']) if (mapa.getLayer(l)) mapa.moveLayer(l);
+}
+function filtroInc() { return estado.inc ? ['==', ['get', 'ano'], estado.inc] : true; }
+function poeInc(a) {
+  estado.inc = a;
+  if (mapa.getLayer('incidentes-pt')) mapa.setFilter('incidentes-pt', filtroInc());
+  Linha.desenha();
 }
 function filtroMes() { return estado.mes ? ['==', ['get', 'mes'], estado.mes] : true; }
 function filtroAno() { return ['<=', ['coalesce', ['get', 'ano'], 2026], estado.ano]; }
@@ -227,7 +251,23 @@ const Linha = (() => {
         return `<span><b>${fmt(s.meses[estado.mes - 1])}</b> ${LINGUA === 'pt' ? 'registros' : 'records'}</span>` +
           `<span class="op"><i style="--c:${ESPECIE[top[0]]}"></i>${top[0]}</span>`;
       },
-      ini: () => mesNome(1, 'short'), fim: () => mesNome(12, 'short'), passo: 900, volta: true, tudo: true,
+      ini: () => mesNome(1, 'short'), fim: () => mesNome(12, 'short'), passo: 900, volta: true, tudo: true, vazio: () => !estado.mes, limpa: () => poeMes(0), rotTudo: () => (LINGUA === 'pt' ? 'ano todo' : 'all year'),
+    },
+    incidentes: {
+      rot: () => (LINGUA === 'pt' ? 'Incidentes' : 'Incidents'),
+      n: () => { const s = porId.incidentes.serie; return s.ate - s.de + 1; },
+      idx: () => (estado.inc || porId.incidentes.serie.de) - porId.incidentes.serie.de,
+      poe: (i) => poeInc(porId.incidentes.serie.de + i),
+      barras: () => Object.entries(porId.incidentes.serie.cats).map(([c, v]) => [INC[c], v]),
+      aceso: (i, k) => !estado.inc || i === k,
+      data: () => { const s = porId.incidentes.serie; return estado.inc ? String(estado.inc) : `${s.de}–${s.ate}`; },
+      stats: () => {
+        const s = porId.incidentes.serie, v = (c) => estado.inc ? s.cats[c][estado.inc - s.de] : s.cats[c].reduce((a, b) => a + b, 0);
+        return `<span><b>${fmt(Object.keys(s.cats).reduce((a, c) => a + v(c), 0))}</b> ${LINGUA === 'pt' ? 'incidentes' : 'incidents'}</span>` +
+          ['vazamento', 'fogo'].map((c) => `<span class="op"><i style="--c:${INC[c]}"></i>${fmt(v(c))} ${t('inc_' + c)}</span>`).join('');
+      },
+      ini: () => porId.incidentes.serie.de, fim: () => porId.incidentes.serie.ate, passo: 900, volta: true, tudo: true,
+      vazio: () => !estado.inc, limpa: () => poeInc(0), rotTudo: () => (LINGUA === 'pt' ? 'todos os anos' : 'all years'),
     },
   };
   function camada(id, on) {
@@ -239,7 +279,7 @@ const Linha = (() => {
     abas.hidden = ativas.length < 2;
     abas.innerHTML = ativas.map((a) => `<button type="button" role="tab" data-m="${a}" aria-selected="${a === modo}">${MODOS[a].rot()}</button>`).join('');
     if (modo) { const M = MODOS[modo]; rng.max = M.n() - 1; document.getElementById('ln-ini').textContent = M.ini();
-      document.getElementById('ln-fim').textContent = M.fim(); tudo.hidden = !M.tudo; tudo.textContent = LINGUA === 'pt' ? 'ano todo' : 'all year'; desenha(); }
+      document.getElementById('ln-fim').textContent = M.fim(); tudo.hidden = !M.tudo; if (M.tudo) tudo.textContent = M.rotTudo(); desenha(); }
   }
   function desenha() {
     if (!modo || el.hidden) return;
@@ -259,22 +299,22 @@ const Linha = (() => {
     }
     g.globalAlpha = 1;
     cursor.style.left = ((k + 0.5) * bw) + 'px';
-    cursor.style.opacity = modo === 'aves' && !estado.mes ? 0 : 1;
+    cursor.style.opacity = M.vazio?.() ? 0 : 1;
     rng.value = k;
     document.getElementById('ln-data').textContent = M.data();
     document.getElementById('ln-stats').innerHTML = M.stats();
-    tudo.setAttribute('aria-pressed', modo === 'aves' && !estado.mes);
+    tudo.setAttribute('aria-pressed', !!M.vazio?.());
   }
   const deX = (x) => { const r = trilho.getBoundingClientRect(), n = MODOS[modo].n(); return Math.max(0, Math.min(n - 1, Math.floor(((x - r.left) / r.width) * n))); };
   let arrasta = false;
   trilho.addEventListener('pointerdown', (e) => { arrasta = true; trilho.setPointerCapture(e.pointerId); para(); MODOS[modo].poe(deX(e.clientX)); });
-  trilho.addEventListener('pointermove', (e) => { if (arrasta) { const i = deX(e.clientX); if (i !== MODOS[modo].idx() || (modo === 'aves' && !estado.mes)) MODOS[modo].poe(i); } });
+  trilho.addEventListener('pointermove', (e) => { if (arrasta) { const i = deX(e.clientX); if (i !== MODOS[modo].idx() || MODOS[modo].vazio?.()) MODOS[modo].poe(i); } });
   trilho.addEventListener('pointerup', () => { arrasta = false; });
   trilho.addEventListener('wheel', (e) => { e.preventDefault(); para(); const M = MODOS[modo];
     M.poe(Math.max(0, Math.min(M.n() - 1, M.idx() + (e.deltaY > 0 || e.deltaX > 0 ? 1 : -1)))); }, { passive: false });
   rng.addEventListener('input', () => { para(); MODOS[modo].poe(+rng.value); });
   abas.addEventListener('click', (e) => { const m = e.target.closest('button')?.dataset.m; if (m) { modo = m; camada(m, true); } });
-  tudo.addEventListener('click', () => { para(); poeMes(0); });
+  tudo.addEventListener('click', () => { para(); MODOS[modo].limpa?.(); });
   function para() { if (toca) { clearInterval(toca); toca = 0; play.firstChild.textContent = '▶'; } }
   play.addEventListener('click', () => {
     if (toca) return para();
@@ -307,15 +347,17 @@ function valor(k, v) {
   if (k === 'tm') return t(v);
   if (k === 'pre_sal') return v ? t('sim') : t('nao');
   if (k === 'classe' || k === 'regime') return t(v);
+  if (k === 'cat') return t('inc_' + v);
+  if (LINGUA === 'en' && (k === 'grav' || k === 'situacao')) return t('v_' + v) === 'v_' + v ? String(v) : t('v_' + v);
   if (k === 'campos') return String(v).replace(/\(\d\d\/\d\d\/\d{4}\)/g, '').split(/\s*,\s*/).filter(Boolean).slice(0, 12).join(', ');
   if (NUMERO.has(k) && typeof v === 'number') return fmt(v);
   return String(v);
 }
 // janela dos royalties, escrita a partir do catálogo: 'nov/2024 a out/2025' ou 'Nov 2024 to Oct 2025'
-function janela(l = LINGUA) {
+function janela(l = LINGUA, id = 'fluxo') {
   const f = (d) => { const m = new Date(d + 'T12:00:00').toLocaleString(l === 'pt' ? 'pt-BR' : 'en-US', { month: 'short' }).replace('.', '');
     return l === 'pt' ? `${m}/${d.slice(0, 4)}` : `${m} ${d.slice(0, 4)}`; };
-  return porId.fluxo ? porId.fluxo.janela.map(f).join(l === 'pt' ? ' a ' : ' to ') : '';
+  return porId[id]?.janela ? porId[id].janela.map(f).join(l === 'pt' ? ' a ' : ' to ') : '';
 }
 function abreFicha(f) {
   const id = f.source, c = porId[id], p = f.properties;
@@ -344,6 +386,8 @@ const ICONE = {
   leiloes: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path d="M14.5 16.5l2 2 3.5-4"/>',
   infra: '<path d="M3 9h6a3 3 0 0 1 3 3v0a3 3 0 0 0 3 3h6M3 6v6M21 12v6"/>',
   refino: '<path d="M3 21V11l5 3V11l5 3V6h3v15zM16 9h4v12M18 6V3"/>',
+  seg: '<path d="M12 3l9 17H3zM12 10v4M12 17v.5"/>',
+  energia: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
   bio: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>',
   aves: '<path d="M3 13c3-1 5-4 6-7 1 3 2 5 3 5s2-2 3-5c1 3 3 6 6 7M10 14l2 4 2-4"/>',
   abast: '<path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M4 21h11M7.5 7h4M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
@@ -355,9 +399,13 @@ const LEG = () => ({
     [C.pocos, LINGUA === 'pt' ? 'outros · tamanho = petróleo produzido' : 'other · size = oil produced']],
   postos: [['#1fa34a', 'Vibra'], ['#f5c400', 'Ipiranga'], ['#e2231a', 'Raízen'], [C.postos, LINGUA === 'pt' ? 'bandeira branca' : 'unbranded'], ['#4a90e2', LINGUA === 'pt' ? 'outras' : 'other']],
   dutos: [[css('--gas'), LINGUA === 'pt' ? 'gás' : 'gas', 'l'], [ESCURO ? '#c9a227' : '#7a5a00', LINGUA === 'pt' ? 'petróleo e derivados' : 'oil and products', 'l']],
-  campos: [[`linear-gradient(90deg, ${ESCURO ? '#5a3a10' : '#f1c27d'}, #d98a00, ${ESCURO ? '#fff1b8' : '#7a3500'})`, LINGUA === 'pt' ? 'produção 2023, de pouco a muito' : '2023 output, low to high', 'g']],
+  campos: [[`linear-gradient(90deg, ${ESCURO ? '#5a3a10' : '#f1c27d'}, #d98a00, ${ESCURO ? '#fff1b8' : '#7a3500'})`, LINGUA === 'pt' ? `petróleo por dia, ${janela('pt', 'campos')}` : `oil per day, ${janela('en', 'campos')}`, 'g']],
   fluxo: [[`repeating-linear-gradient(90deg, ${C.fluxo} 0 6px, transparent 6px 9px)`, LINGUA === 'pt' ? 'largura = R$ recebido · 30 maiores' : 'width = R$ received · top 30', 'g']],
   aves: Object.entries(ESPECIE).map(([n, c]) => [c, n]),
+  incidentes: ['vazamento', 'fogo', 'pessoas', 'poco', 'queda', 'parada', 'outro'].map((c) => [INC[c], t('inc_' + c)])
+    .concat([['transparent', LINGUA === 'pt' ? 'tamanho = gravidade · contorno = houve morte' : 'size = severity · outline = deaths']]),
+  termeletricas: [[COMB().gas, LINGUA === 'pt' ? 'gás' : 'gas'], [COMB().oleo, LINGUA === 'pt' ? 'óleo' : 'oil'], [COMB().carvao, LINGUA === 'pt' ? 'carvão' : 'coal'],
+    [COMB().outro, LINGUA === 'pt' ? 'outros · tamanho = potência · vazada = prevista' : 'other · size = capacity · hollow = planned']],
   plataformas: [[C.plataformas, LINGUA === 'pt' ? 'tamanho = capacidade de petróleo' : 'size = oil capacity']],
 });
 function legenda(id) {
@@ -479,7 +527,7 @@ async function inicia() {
   CAT = window.__CAT || await (await fetch('dados/camadas.json')).json();
   for (const c of CAT.camadas) porId[c.id] = c;
   painel();
-  for (const el of document.querySelectorAll('[data-janela]')) el.textContent = janela();
+  for (const el of document.querySelectorAll('[data-janela]')) el.textContent = janela(LINGUA, el.dataset.janela || 'fluxo');
   for (const el of document.querySelectorAll('[data-n]')) el.textContent = fmt(porId[el.dataset.n]?.n);
   const n = (id) => porId[id] ? fmt(porId[id].n) : '—';
   document.getElementById('kpis').innerHTML = [[n('pocos'), LINGUA === 'pt' ? 'poços' : 'wells'], [n('plataformas'), LINGUA === 'pt' ? 'plataformas' : 'platforms'],
@@ -488,7 +536,7 @@ async function inicia() {
   mapa = new maplibregl.Map({
     container: 'mapa', bounds: BR, fitBoundsOptions: { padding: CELULAR ? { top: 20, bottom: 110, left: 10, right: 10 } : { top: 30, bottom: 30, left: 340, right: 30 } },
     style: { version: 8, glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf', sources: {}, layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': css('--mar1') } }] },
-    hash: 'v', attributionControl: { compact: true, customAttribution: 'ANP · IBGE · GBIF.org' }, maxZoom: 15, minZoom: 2, maxPitch: 80, pitch: 40,
+    hash: 'v', attributionControl: { compact: true, customAttribution: 'ANP · EPE · IBGE · GBIF.org' }, maxZoom: 15, minZoom: 2, maxPitch: 80, pitch: 40,
     pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0,
     cancelPendingTileRequestsWhileZooming: true,
   });
@@ -595,5 +643,5 @@ async function modo3D(on, { semVoo = false } = {}) {
   }
 }
 
-window.petroleo = { liga, poeAno, poeMes, modo3D, cat: () => CAT, porId: () => porId, C, abreFicha, janela };
+window.petroleo = { liga, poeAno, poeMes, poeInc, modo3D, cat: () => CAT, porId: () => porId, C, abreFicha, janela };
 inicia();
